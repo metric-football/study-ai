@@ -55,9 +55,9 @@
       align-items: center;
       gap: 10px;
     }
-    textarea {
+    textarea.main-area {
       width: 100%;
-      min-height: 260px;
+      min-height: 250px;
       border-radius: 14px;
       border: 1px solid rgba(148, 163, 184, 0.28);
       background: #020617;
@@ -69,6 +69,20 @@
       letter-spacing: 0.2px;
       word-spacing: 3px;
       margin-top: 10px;
+      resize: vertical;
+    }
+    textarea.summary-area {
+      width: 100%;
+      min-height: 260px;
+      border-radius: 14px;
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      background: #020617;
+      color: #f8fafc;
+      padding: 18px;
+      font-family: inherit;
+      font-size: 16px;
+      line-height: 2.2;
+      word-spacing: 3px;
       resize: vertical;
     }
     .row {
@@ -106,7 +120,6 @@
       line-height: 2.1;
       word-spacing: 2.5px;
     }
-    .card.claude { border-right-color: #a78bfa; }
     .tag {
       display: inline-block;
       background: rgba(56, 189, 248, 0.16);
@@ -130,7 +143,7 @@
     @media print {
       body { background: #fff !important; color: #000 !important; }
       .no-print { display: none !important; }
-      .box, .card { background: #fff !important; color: #000 !important; border: 1px solid #ccc !important; box-shadow: none !important; }
+      .box, .card, textarea.summary-area { background: #fff !important; color: #000 !important; border: 1px solid #ccc !important; box-shadow: none !important; }
       .ans { display: block !important; color: #065f46 !important; }
     }
   </style>
@@ -139,7 +152,7 @@
   <div class="wrap">
     <div class="box no-print">
       <h1>Study AI — منصة المذاكرة العصرية</h1>
-      <div class="muted" style="color:#4ade80;margin:0;">مساحات موسّعة لقراءة مريحة — PDF عربي + تفريغ صوت/فيديو + NotebookLM وClaude وGemini + تصدير PDF</div>
+      <div class="muted" style="color:#4ade80;margin:0;">ملخص نصي متصل سهل النسخ + PDF عربي + تفريغ صوت/فيديو + NotebookLM وClaude وGemini + تصدير PDF</div>
     </div>
 
     <div class="grid no-print">
@@ -169,7 +182,7 @@
 
     <div class="box no-print">
       <strong>نص المحاضرة / المصدر:</strong>
-      <textarea id="notes" placeholder="سيظهر هنا نص الـ PDF أو تفريغ الصوت والفيديو، أو اكتب أي نص..."></textarea>
+      <textarea id="notes" class="main-area" placeholder="سيظهر هنا نص الـ PDF أو تفريغ الصوت والفيديو، أو اكتب أي نص..."></textarea>
       <div class="row">
         <button type="button" class="b-slate" onclick="loadSample()">نص تجريبي سريع</button>
         <button type="button" class="b-blue" onclick="makeSummary()">ملخص المصدر (NotebookLM)</button>
@@ -186,10 +199,14 @@
 
     <div class="box" id="studyBox">
       <div class="row" style="justify-content:space-between;margin-top:0;margin-bottom:14px;">
-        <strong style="font-size:18px;">الملخص والشرح المنظّم</strong>
-        <button type="button" class="b-teal sm no-print" style="margin:0;" onclick="exportPdf('study')">حفظ الملخص PDF</button>
+        <strong style="font-size:18px;">الملخص والشرح المنظّم (نص متصل قابل للنسخ)</strong>
+        <div class="row" style="margin:0;">
+          <button type="button" class="b-blue sm no-print" style="margin:0;" onclick="copySummaryText()">نسخ الملخص</button>
+          <button type="button" class="b-teal sm no-print" style="margin:0;" onclick="exportPdf('study')">حفظ الملخص PDF</button>
+        </div>
       </div>
-      <div id="studyOut" class="muted">اختار "ملخص المصدر" أو "شرح مبسّط".</div>
+      <textarea id="studyOut" class="summary-area" placeholder="هيظهر هنا الملخص أو الشرح كنص عادي متصل تقدر تاخده نسخ أو تعدله..."></textarea>
+      <div id="copyMsg" class="muted"></div>
     </div>
 
     <div class="box" id="qBox">
@@ -208,10 +225,10 @@
 
     function loadSample() {
       document.getElementById("notes").value =
-        "تهدف خدمات الرعاية الاجتماعية إلى مساعدة الأفراد والأسر على مواجهة المشكلات.\n" +
-        "تعتمد نظم المعلومات الحديثة على الدقة والتوقيت المناسب والحداثة.\n" +
-        "يساعد التخطيط الجيد للبرامج على تحديد الفئات الأكثر احتياجاً بدقة.\n" +
-        "توفير البيانات الصحيحة يدعم متخذي القرار في تحسين جودة الخدمات.";
+        "تهدف خدمات الرعاية الاجتماعية إلى مساعدة الأفراد والأسر على مواجهة المشكلات والتحديات المختلفة.\n" +
+        "تعتمد نظم المعلومات الحديثة على الدقة والتوقيت المناسب والحداثة والواقعية والسرية.\n" +
+        "يساعد التخطيط الجيد للبرامج على تحديد الفئات الأكثر احتياجاً بدقة ووضوح.\n" +
+        "توفير البيانات الصحيحة يدعم متخذي القرار في تحسين جودة الخدمات والمشروعات.";
     }
 
     function cleanArabic(raw) {
@@ -287,27 +304,49 @@
     function getLines() {
       const raw = cleanArabic(document.getElementById("notes").value.replace(/صفحة\s*\d+\s*:/g, "\n"));
       if (!raw) return [];
-      const arr = raw.split(/\n|[.؟!؛]+/).map(s => s.replace(/^\d+\s*[-–.)]\s*/, "").trim()).filter(s => s.length >= 12);
-      return arr.length ? arr : [raw];
+      const arr = raw
+        .split(/\n|[.؟!؛]+/)
+        .map(s => s.replace(/^\d+\s*[-–.)]\s*/, "").replace(/^[•●▪■*<>=-]+\s*/, "").trim())
+        .filter(s => {
+          const letters = s.replace(/[^ء-يa-zA-Z]/g, "");
+          return s.length >= 16 && letters.length >= 8;
+        });
+      return arr.length ? arr : (raw.length >= 10 ? [raw] : []);
     }
 
     function makeSummary() {
       const out = document.getElementById("studyOut");
       const list = getLines();
-      if (!list.length) { out.textContent = "ارفع PDF أو اكتب نصاً أو اضغط 'نص تجريبي سريع'."; return; }
-      out.innerHTML = list.slice(0, 8).map((s, i) =>
-        `<div class="card"><span class="tag">نقطة ${i + 1}</span><div>${s}</div></div>`
-      ).join("");
+      if (!list.length) { out.value = "ارفع PDF أو اكتب نصاً أو اضغط 'نص تجريبي سريع'."; return; }
+      const selected = list.slice(0, 8);
+      const p1 = selected.slice(0, 4).join(" ");
+      const p2 = selected.slice(4).join(" ");
+      out.value = [p1, p2].filter(Boolean).join("\n\n");
+      document.getElementById("copyMsg").textContent = "تم تجهيز الملخص كنص متصل — يمكنك نسخه أو تعديله مباشرة.";
     }
 
     function makeExplain() {
       const out = document.getElementById("studyOut");
       const list = getLines();
-      if (!list.length) { out.textContent = "ارفع PDF أو اكتب نصاً أو اضغط 'نص تجريبي سريع'."; return; }
-      out.innerHTML = list.slice(0, 6).map((s, i) => {
+      if (!list.length) { out.value = "ارفع PDF أو اكتب نصاً أو اضغط 'نص تجريبي سريع'."; return; }
+      const steps = list.slice(0, 6).map((s, i) => {
         const parts = s.split(/[:،؛-]/).map(x => x.trim()).filter(Boolean);
-        return `<div class="card claude"><span class="tag">خطوة ${i + 1}</span><div><strong>الفكرة:</strong> ${parts[0] || s}</div><div style="color:#cbd5e1;margin-top:6px;"><strong>التوضيح:</strong> ${parts.slice(1).join(" — ") || "شرح مبسّط للنقطة المذكورة في النص."}</div></div>`;
-      }).join("");
+        const mainIdea = parts[0] || s;
+        const detail = parts.slice(1).join("، ") || "يركّز هذا الجزء على الفكرة الرئيسية الواردة في النص.";
+        return `الخطوة ${i + 1} (${mainIdea}): ${detail}.`;
+      });
+      out.value = steps.join("\n\n");
+      document.getElementById("copyMsg").textContent = "تم تجهيز الشرح المبسط كنص متصل — يمكنك نسخه أو تعديله مباشرة.";
+    }
+
+    function copySummaryText() {
+      const el = document.getElementById("studyOut");
+      if (!el.value.trim()) return;
+      navigator.clipboard?.writeText(el.value).catch(() => {
+        el.select();
+        document.execCommand("copy");
+      });
+      document.getElementById("copyMsg").textContent = "تم نسخ الملخص إلى الحافظة.";
     }
 
     function makeQuestions() {
@@ -318,7 +357,7 @@
       let html = `<div class="muted" style="margin-bottom:14px;">تم توليد ${count} سؤال:</div>`;
       for (let i = 0; i < count; i++) {
         const s = list[i % list.length];
-        const words = s.split(/\s+/).filter(w => w.length >= 4);
+        const words = s.split(/\s+/).filter(w => w.replace(/[^ء-يa-zA-Z]/g, "").length >= 4);
         if (i % 3 === 1) {
           const isTrue = i % 6 === 1;
           const st = isTrue ? s : s.replace(words[0] || "", "ليس");
@@ -388,4 +427,4 @@
     }
   </script>
 </body>
-  </html>
+          </html>
