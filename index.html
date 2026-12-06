@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Study AI — ملخص المحاضرات وبنك الأسئلة</title>
+  <title>Study AI</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
@@ -14,56 +14,28 @@
       --text: #f1f5f9;
       --muted: #94a3b8;
       --accent: #38bdf8;
-      --accent-2: #22c55e;
-      --accent-3: #f59e0b;
+      --green: #22c55e;
+      --purple: #a855f7;
+      --amber: #f59e0b;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      background: linear-gradient(180deg, #09101f 0%, var(--bg) 100%);
+      font-family: system-ui, -apple-system, Tahoma, Arial, sans-serif;
+      background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
-      padding: 20px 14px 48px;
-      line-height: 1.75;
+      padding: 18px 12px 44px;
+      line-height: 1.85;
     }
-
-    .container {
-      max-width: 920px;
-      margin: 0 auto;
-    }
-
-    header {
-      text-align: center;
-      margin-bottom: 22px;
-    }
-
-    header h1 {
-      font-size: 1.65rem;
-      color: var(--accent);
-      margin-bottom: 4px;
-    }
-
-    header p {
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
+    .wrap { max-width: 960px; margin: 0 auto; }
+    h1 { text-align: center; color: var(--accent); font-size: 1.65rem; margin-bottom: 16px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      margin-bottom: 18px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
     }
-
-    .label-row {
+    .row {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -71,468 +43,491 @@
       gap: 8px;
       margin-bottom: 10px;
     }
-
-    label {
-      font-weight: 700;
-      font-size: 1rem;
-      color: #e2e8f0;
-    }
-
-    textarea {
-      width: 100%;
-      min-height: 190px;
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      font-size: 1rem;
-      line-height: 1.8;
-      resize: vertical;
-      outline: none;
-      direction: rtl;
-      text-align: right;
-    }
-
-    textarea:focus {
-      border-color: var(--accent);
-    }
-
-    .controls, .action-group {
-      display: flex;
-      flex-wrap: wrap;
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       gap: 10px;
-      margin-top: 14px;
-      align-items: center;
+      margin-top: 10px;
     }
-
-    button, select, .file-label {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 15px;
+    .api-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      gap: 10px;
+    }
+    @media (max-width: 780px) {
+      .grid, .api-row { grid-template-columns: 1fr; }
+    }
+    input, select, textarea {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
       font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.15s ease;
       font-family: inherit;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      outline: none;
     }
-
-    button:active, .file-label:active {
-      transform: scale(0.98);
+    textarea { min-height: 210px; margin-top: 10px; resize: vertical; }
+    .btns { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; align-items: center; }
+    button, .file-btn {
+      border: none;
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-size: 0.93rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
     }
-
-    .btn-sample, .file-label {
-      background: #1e335c;
-      color: #e0f2fe;
-      border: 1px solid #33558b;
-    }
-
-    .btn-mode {
-      background: #1b2e52;
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-mode.active {
-      background: var(--accent);
-      color: #061324;
-      border-color: var(--accent);
-    }
-
-    .btn-generate {
-      background: var(--accent-2);
-      color: #052010;
-    }
-
-    .btn-pdf {
-      background: var(--accent-3);
-      color: #1f1300;
-    }
-
-    .btn-save {
-      background: #2563eb;
-      color: #ffffff;
-    }
-
-    .btn-clear {
-      background: #3b1d2a;
-      color: #fecdd3;
-      border: 1px solid #7f1d1d;
-    }
-
-    .btn-copy {
-      background: #253b66;
-      color: #f8fafc;
-      font-size: 0.85rem;
-      padding: 6px 12px;
-    }
-
-    select {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .output-box {
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .b-blue { background: #2563eb; color: #fff; }
+    .b-purple { background: var(--purple); color: #fff; }
+    .b-green { background: var(--green); color: #052010; }
+    .b-amber { background: var(--amber); color: #1b1200; }
+    .b-dark { background: #223863; color: #fff; }
+    .b-mega { background: #0ea5e9; color: #041322; }
+    .b-mega.off { background: #1c2c4a; color: #cbd5e1; border: 1px solid var(--border); }
+    .box {
       background: var(--card-2);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
+      border-radius: 9px;
+      padding: 15px;
       white-space: pre-line;
-      min-height: 110px;
-      color: #f8fafc;
-      font-size: 1rem;
-      direction: rtl;
-      text-align: right;
+      min-height: 130px;
     }
-
-    .status {
-      margin-top: 8px;
-      font-size: 0.88rem;
-      color: #7dd3fc;
-      min-height: 22px;
-    }
-
-    .q-item {
+    .q-card {
       background: var(--card-2);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
+      border-radius: 9px;
+      padding: 13px;
       margin-bottom: 10px;
     }
-
-    .q-item strong {
-      display: block;
-      margin-bottom: 6px;
-      color: var(--accent);
-    }
-
-    .q-ans {
-      margin-top: 6px;
-      color: #86efac;
-      font-size: 0.92rem;
-    }
-
-    input[type="file"] {
-      display: none;
-    }
-
-    @media print {
-      body {
-        background: #ffffff;
-        color: #000000;
-        padding: 0;
-      }
-      .card {
-        background: #ffffff;
-        border: 1px solid #cbd5e1;
-        box-shadow: none;
-        break-inside: avoid;
-      }
-      .controls, .action-group, .btn-sample, .file-label, .btn-copy, .status {
-        display: none !important;
-      }
-      textarea, .output-box, .q-item {
-        background: #ffffff;
-        color: #000000;
-        border-color: #cbd5e1;
-      }
-      .q-item strong, .q-ans, header h1 {
-        color: #000000;
-      }
-    }
+    .q-title { color: var(--accent); font-weight: 700; white-space: pre-line; margin-bottom: 6px; }
+    .q-ans { color: #86efac; border-top: 1px dashed rgba(148,163,184,0.25); padding-top: 7px; white-space: pre-line; }
+    .status { margin-top: 10px; font-size: 0.9rem; color: #7dd3fc; }
+    .meta { font-size: 0.85rem; color: var(--muted); }
+    input[type="file"] { display: none; }
+    #extraArea:empty { display: none; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>Study AI</h1>
-      <p>تنظيف نصوص المحاضرات، قراءة PDF، حفظ الملاحظات، إنشاء ملخص، وتوليد أسئلة</p>
-    </header>
+  <div class="wrap">
+    <h1>Study AI</h1>
 
-    <section class="card">
-      <div class="label-row">
-        <label for="sourceText">نص المحاضرة / المصدر</label>
-        <div class="action-group" style="margin-top: 0;">
-          <label for="pdfInput" class="file-label">رفع PDF</label>
-          <input type="file" id="pdfInput" accept="application/pdf" />
-          <button type="button" class="btn-sample" id="loadSampleBtn">نص تجريبي</button>
+    <div class="card">
+      <div class="row">
+        <strong>مفتاح Gemini API</strong>
+        <span id="keyState" style="font-size:0.88rem;color:#fca5a5;">غير محفوظ</span>
+      </div>
+      <div class="api-row">
+        <input type="password" id="apiKey" placeholder="الصق مفتاح Gemini هنا" />
+        <button type="button" class="b-dark" id="toggleKey">إظهار</button>
+        <select id="model">
+          <option value="gemini-2.5-flash" selected>gemini-2.5-flash</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+        </select>
+        <button type="button" class="b-blue" id="saveKey">حفظ المفتاح</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <strong>نص المحاضرة / ملف كبير</strong>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="b-mega" id="megaSwitch">مفتاح الملفات الكبيرة: مفعّل</button>
+          <label for="pdfFile" class="file-btn b-dark">رفع PDF / TXT</label>
+          <input type="file" id="pdfFile" accept="application/pdf,.txt,text/plain" />
         </div>
       </div>
 
-      <textarea id="sourceText" placeholder="الصق نص المحاضرة هنا أو ارفع ملف PDF..."></textarea>
-
-      <div class="controls">
-        <button type="button" class="btn-mode active" data-mode="summary">ملخص مركز</button>
-        <button type="button" class="btn-mode" data-mode="simple">شرح مبسط</button>
-
+      <div class="grid">
+        <input type="number" id="pFrom" min="1" placeholder="من صفحة (اختياري)" />
+        <input type="number" id="pTo" min="1" placeholder="إلى صفحة (اختياري)" />
+        <select id="qType" aria-label="اختر نوع الأسئلة">
+          <option value="mix" selected>متنوع (اختر + صح/خطأ)</option>
+          <option value="mcq">اختر الإجابة الصحيحة</option>
+          <option value="tf">صح أم خطأ</option>
+          <option value="essay">مقالي</option>
+        </select>
         <select id="qCount" aria-label="عدد الأسئلة">
           <option value="5">5 أسئلة</option>
           <option value="10">10 أسئلة</option>
           <option value="15" selected>15 سؤال</option>
+          <option value="20">20 سؤال</option>
+          <option value="30">30 سؤال</option>
         </select>
+      </div>
 
-        <button type="button" class="btn-generate" id="generateQuestionsBtn">توليد الأسئلة</button>
-        <button type="button" class="btn-save" id="saveNotesBtn">حفظ الملاحظات</button>
-        <button type="button" class="btn-pdf" id="exportPdfBtn">طباعة / PDF</button>
-        <button type="button" class="btn-clear" id="clearNotesBtn">مسح المحفوظ</button>
-      </div>
-      <div class="status" id="statusMsg"></div>
-    </section>
+      <textarea id="srcText" placeholder="حط نص كبير جداً أو ملف كامل مرة واحدة براحتك من غير تقسيم يدوي..."></textarea>
 
-    <section class="card">
-      <div class="label-row">
-        <label>الملخص والشرح</label>
-        <button type="button" class="btn-copy" id="copySummaryBtn">نسخ الملخص</button>
+      <div class="btns" id="mainBtns">
+        <button type="button" class="b-purple" id="sumBtn">ملخص مفصّل</button>
+        <button type="button" class="b-green" id="qBtn">توليد بنك الأسئلة</button>
+        <button type="button" class="b-amber" onclick="window.print()">طباعة / PDF</button>
       </div>
-      <div class="output-box" id="summaryOutput">اكتب أو الصق نص المحاضرة ليظهر الملخص هنا بشكل واضح ومنسق.</div>
-    </section>
+      <div class="row" style="margin-top:10px;margin-bottom:0;">
+        <div class="status" id="status" style="margin-top:0;"></div>
+        <div class="meta" id="sizeInfo">0 حرف</div>
+      </div>
+    </div>
 
-    <section class="card">
-      <div class="label-row">
-        <label>بنك الأسئلة</label>
-        <button type="button" class="btn-copy" id="copyQuestionsBtn">نسخ الأسئلة</button>
+    <div id="extraArea"></div>
+
+    <div class="card">
+      <div class="row">
+        <strong>الملخص المفصّل</strong>
+        <button type="button" class="b-dark" id="copySum">نسخ</button>
       </div>
-      <div id="questionsOutput">
-        <div class="q-item">اضغط على «توليد الأسئلة» لإنشاء أسئلة مراجعة من النص.</div>
+      <div class="box" id="sumOut">سيظهر الملخص المفصّل هنا...</div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <strong>بنك الأسئلة (من المنهج فقط)</strong>
+        <button type="button" class="b-dark" id="copyQ">نسخ</button>
       </div>
-    </section>
+      <div id="qOut"><div class="q-card">اختر نوع الأسئلة والعدد ثم اضغط على «توليد بنك الأسئلة»...</div></div>
+    </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "study_ai_saved_notes_v1";
-    const SAMPLE_TEXT = `تأثير التكنولوجيا الحديثة على المجتمع ونوعية الحياة:
-أدى تطور النظم التكنولوجية الحديثة للمعلومات إلى تحولات واضحة في حياة الأفراد والمؤسسات.
-من أبرز خصائص نظم المعلومات الحديثة: الدقة، وسرعة التوقيت، والحداثة، والواقعية، وسهولة الوصول للبيانات.
-كما ساهمت التحول الرقمي والاتصال المستمر في تحسين جودة الخدمات، وتطوير أساليب التعليم والعمل، ودعم الاستدامة المؤسسية.`;
+    const KEY_STORE = "study_ai_key";
+    const MODEL_STORE = "study_ai_model";
+    const NOTE_STORE = "study_ai_note";
+    const MEGA_STORE = "study_ai_mega_mode";
+    const QTYPE_STORE = "study_ai_qtype";
 
-    let currentMode = "summary";
+    let megaMode = true;
 
-    const sourceEl = document.getElementById("sourceText");
-    const summaryEl = document.getElementById("summaryOutput");
-    const questionsEl = document.getElementById("questionsOutput");
-    const statusEl = document.getElementById("statusMsg");
-    const qCountEl = document.getElementById("qCount");
-    const pdfInputEl = document.getElementById("pdfInput");
+    const apiKeyEl = document.getElementById("apiKey");
+    const keyStateEl = document.getElementById("keyState");
+    const modelEl = document.getElementById("model");
+    const qTypeEl = document.getElementById("qType");
+    const srcEl = document.getElementById("srcText");
+    const sumOut = document.getElementById("sumOut");
+    const qOut = document.getElementById("qOut");
+    const statusEl = document.getElementById("status");
+    const sizeInfoEl = document.getElementById("sizeInfo");
+    const megaSwitchEl = document.getElementById("megaSwitch");
 
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc =
         "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    function cleanArabicText(raw) {
-      if (!raw) return "";
-      let text = raw.normalize("NFKC");
-
-      text = text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\uFFFD]/g, " ");
-      text = text.replace(/[|<>~^*+=\\]/g, " ");
-      text = text.replace(/\bال\s+([\u0621-\u064A]{2,})/g, "ال$1");
-      text = text.replace(/([\u0621-\u064A]{2,})\s+([\u0621-\u064A])\b/g, "$1$2");
-
-      text = text.replace(/[ \t]+/g, " ");
-      text = text.replace(/\n{3,}/g, "\n\n");
-
-      return text.trim();
+    function pauseUI() {
+      return new Promise(r => setTimeout(r, 10));
     }
 
-    function splitSentences(cleanText) {
-      return cleanText
-        .split(/[\n.،؛:!?]+/)
-        .map(s => s.trim())
-        .filter(s => s.length >= 12);
+    function cleanText(s) {
+      return (s || "")
+        .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\uFFFD]/g, " ")
+        .replace(/[ \t]+/g, " ")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
     }
 
-    function renderSummary() {
-      const cleaned = cleanArabicText(sourceEl.value);
-      if (!cleaned) {
-        summaryEl.textContent = "اكتب أو الصق نص المحاضرة ليظهر الملخص هنا بشكل واضح ومنسق.";
-        return;
-      }
-
-      const sentences = splitSentences(cleaned);
-      const picked = sentences.slice(0, currentMode === "summary" ? 4 : 6);
-
-      if (currentMode === "summary") {
-        summaryEl.textContent = picked.length
-          ? picked.map((line, i) => `${i + 1}. ${line}`).join("\n")
-          : cleaned;
-      } else {
-        const intro = "شرح مبسط لأهم الأفكار الواردة في النص:";
-        const body = picked.length
-          ? picked.map(line => `• ${line}`).join("\n")
-          : cleaned;
-        summaryEl.textContent = `${intro}\n\n${body}`;
-      }
+    function updateSizeInfo() {
+      const len = srcEl.value.length;
+      const words = srcEl.value.trim() ? srcEl.value.trim().split(/\s+/).length : 0;
+      sizeInfoEl.textContent = len.toLocaleString("en-US") + " حرف | " + words.toLocaleString("en-US") + " كلمة";
     }
 
-    function renderQuestions() {
-      const cleaned = cleanArabicText(sourceEl.value);
-      const count = parseInt(qCountEl.value, 10) || 5;
-
-      if (!cleaned) {
-        questionsEl.innerHTML = `<div class="q-item">أدخل نص المحاضرة أولاً لتوليد الأسئلة.</div>`;
-        return;
-      }
-
-      const sentences = splitSentences(cleaned);
-      const baseList = sentences.length ? sentences : [cleaned];
-      const items = [];
-
-      for (let i = 0; i < count; i++) {
-        const refSentence = baseList[i % baseList.length];
-        const qNum = i + 1;
-        items.push(`
-          <div class="q-item">
-            <strong>س${qNum}: وضح الفكرة المرتبطة بالعبارة التالية من المحاضرة: «${refSentence}»</strong>
-            <div class="q-ans">الإجابة النموذجية: ${refSentence}.</div>
-          </div>
-        `);
-      }
-
-      questionsEl.innerHTML = items.join("");
-      statusEl.textContent = `تم توليد ${count} أسئلة بنجاح.`;
-    }
-
-    function saveNotes() {
-      const payload = {
-        source: sourceEl.value,
-        mode: currentMode,
-        qCount: qCountEl.value,
-        summary: summaryEl.textContent,
-        questionsHtml: questionsEl.innerHTML
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-      statusEl.textContent = "تم حفظ الملاحظات والملخص والأسئلة على المتصفح.";
-    }
-
-    function loadSavedNotes() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return false;
-        const data = JSON.parse(raw);
-        if (!data || typeof data.source !== "string") return false;
-
-        sourceEl.value = data.source;
-        currentMode = data.mode === "simple" ? "simple" : "summary";
-        qCountEl.value = data.qCount || "15";
-
-        document.querySelectorAll(".btn-mode").forEach(b => {
-          b.classList.toggle("active", b.dataset.mode === currentMode);
-        });
-
-        renderSummary();
-        if (data.questionsHtml) {
-          questionsEl.innerHTML = data.questionsHtml;
-        } else {
-          renderQuestions();
+    function makeChunks(text, size) {
+      const clean = cleanText(text);
+      if (!clean) return [];
+      if (clean.length <= size) return [clean];
+      const out = [];
+      let i = 0;
+      while (i < clean.length) {
+        let end = Math.min(i + size, clean.length);
+        if (end < clean.length) {
+          const cut = Math.max(clean.lastIndexOf("\n", end), clean.lastIndexOf(".", end), clean.lastIndexOf(" ", end));
+          if (cut > i + size * 0.6) end = cut + 1;
         }
-        statusEl.textContent = "تم استرجاع ملاحظاتك المحفوظة.";
-        return true;
-      } catch {
-        return false;
+        out.push(clean.slice(i, end).trim());
+        i = end;
       }
+      return out.filter(Boolean);
     }
 
-    function clearSavedNotes() {
-      localStorage.removeItem(STORAGE_KEY);
-      statusEl.textContent = "تم مسح الملاحظات المحفوظة من المتصفح.";
+    function refreshKeyBadge() {
+      const ok = Boolean(apiKeyEl.value.trim());
+      keyStateEl.textContent = ok ? "المفتاح محفوظ وجاهز" : "أدخل مفتاح Gemini";
+      keyStateEl.style.color = ok ? "#86efac" : "#fca5a5";
     }
 
-    async function extractPdfText(file) {
-      if (!window.pdfjsLib) {
-        statusEl.textContent = "تعذر تحميل مكتبة قراءة PDF؛ تأكد من الاتصال بالإنترنت.";
+    function refreshMegaBtn() {
+      megaSwitchEl.textContent = megaMode ? "مفتاح الملفات الكبيرة: مفعّل" : "مفتاح الملفات الكبيرة: عادي";
+      megaSwitchEl.classList.toggle("off", !megaMode);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(NOTE_STORE, JSON.stringify({
+          src: srcEl.value.slice(0, 450000),
+          sum: sumOut.textContent,
+          qHtml: qOut.innerHTML
+        }));
+      } catch {}
+      updateSizeInfo();
+    }
+
+    function loadState() {
+      const k = (localStorage.getItem(KEY_STORE) || "").trim();
+      const m = localStorage.getItem(MODEL_STORE);
+      const savedMega = localStorage.getItem(MEGA_STORE);
+      const savedType = localStorage.getItem(QTYPE_STORE);
+      if (k) apiKeyEl.value = k;
+      if (m) modelEl.value = m;
+      if (savedMega !== null) megaMode = savedMega === "true";
+      if (savedType) qTypeEl.value = savedType;
+      refreshKeyBadge();
+      refreshMegaBtn();
+
+      try {
+        const raw = localStorage.getItem(NOTE_STORE);
+        if (!raw) { updateSizeInfo(); return; }
+        const d = JSON.parse(raw);
+        if (d.src) srcEl.value = d.src;
+        if (d.sum) sumOut.textContent = d.sum;
+        if (d.qHtml) qOut.innerHTML = d.qHtml;
+      } catch {}
+      updateSizeInfo();
+    }
+
+    async function callGemini(prompt) {
+      const key = apiKeyEl.value.trim();
+      if (!key) throw new Error("أدخل مفتاح Gemini أولاً واحفظه.");
+      const mdl = (modelEl.value || "gemini-2.5-flash").trim();
+      const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(mdl) + ":generateContent?key=" + encodeURIComponent(key);
+
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.error?.message || ("خطأ HTTP " + res.status));
+      const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      return cleanText(txt);
+    }
+
+    function isAboutDoctor(str) {
+      const t = (str || "").replace(/\s+/g, " ");
+      return (
+        t.includes("اسم الدكتور") ||
+        t.includes("اسم الأستاذ") ||
+        t.includes("اسم المحاضر") ||
+        t.includes("دكتور المادة") ||
+        t.includes("أستاذ المادة") ||
+        t.includes("مقدم المحاضرة") ||
+        t.includes("مين الدكتور")
+      );
+    }
+
+    function renderQuestions(rawText, limit) {
+      const blocks = rawText
+        .replace(/\r\n/g, "\n")
+        .split(/\n\s*(?:س\s*\d+|السؤال\s*\d*|\d+\s*[\-\).])\s*[:：\-]?\s*/i)
+        .map(x => x.trim())
+        .filter(x => x.length > 4);
+
+      const list = [];
+      for (const b of blocks) {
+        if (list.length >= limit) break;
+        const lines = b.split("\n");
+        let ansIdx = -1;
+        for (let i = 0; i < lines.length; i++) {
+          const ln = lines[i].trim();
+          if (ln.startsWith("الإجابة") || ln.startsWith("الاجابة") || ln.startsWith("الجواب")) {
+            ansIdx = i;
+            break;
+          }
+        }
+        let q = "";
+        let a = "";
+        if (ansIdx !== -1) {
+          q = cleanText(lines.slice(0, ansIdx).join("\n"));
+          a = cleanText(lines.slice(ansIdx).join("\n").replace(/^(?:الإجابة|الاجابة|الجواب)\s*[:：\-]?\s*/, ""));
+        } else {
+          q = cleanText(b);
+        }
+        if (q && !isAboutDoctor(q) && !isAboutDoctor(a)) {
+          list.push({ q, a });
+        }
+      }
+
+      if (!list.length) {
+        qOut.innerHTML = '<div class="q-card"><div class="q-title">الأسئلة:</div><div class="q-ans">' + rawText + '</div></div>';
         return;
       }
-      statusEl.textContent = "جاري استخراج النص من ملف PDF...";
-      const buffer = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
-      let fullText = "";
 
-      for (let p = 1; p <= pdf.numPages; p++) {
-        const page = await pdf.getPage(p);
-        const content = await page.getTextContent();
-        const pageText = content.items.map(item => item.str).join(" ");
-        fullText += pageText + "\n\n";
-      }
-
-      sourceEl.value = cleanArabicText(fullText);
-      renderSummary();
-      renderQuestions();
-      saveNotes();
-      statusEl.textContent = `تم استخراج النص من ${pdf.numPages} صفحة بنجاح.`;
+      qOut.innerHTML = list.map((item, idx) =>
+        '<div class="q-card">' +
+          '<div class="q-title">س' + (idx + 1) + ': ' + item.q + '</div>' +
+          (item.a ? '<div class="q-ans">الإجابة: ' + item.a + '</div>' : '') +
+        '</div>'
+      ).join("");
     }
 
-    async function copyText(text, label) {
-      if (!text || !text.trim()) return;
-      try {
-        await navigator.clipboard.writeText(text.trim());
-        statusEl.textContent = `تم نسخ ${label} إلى الحافظة.`;
-      } catch {
-        statusEl.textContent = `تعذر النسخ التلقائي؛ يمكنك تحديد ${label} ونسخه يدوياً.`;
+    function getQuestionTypeInstruction(typeVal, count) {
+      if (typeVal === "mcq") {
+        return "اجعل جميع الأسئلة (" + count + " سؤال) من نوع (اختر الإجابة الصحيحة) فقط مع 4 اختيارات واضحة (أ، ب، ج، د).";
       }
+      if (typeVal === "tf") {
+        return "اجعل جميع الأسئلة (" + count + " سؤال) من نوع (صح أم خطأ) فقط، واذكر في الإجابة (صح) أو (خطأ) مع سبب مختصر من المنهج.";
+      }
+      if (typeVal === "essay") {
+        return "اجعل جميع الأسئلة (" + count + " سؤال) من نوع (مقالي) مركز ومباشر من المنهج مع إجابة نموذجية واضحة.";
+      }
+      return "وزّع الأسئلة (" + count + " سؤال) بين (اختر الإجابة الصحيحة بـ 4 اختيارات أ، ب، ج، د) و (صح أم خطأ).";
     }
 
-    document.getElementById("loadSampleBtn").addEventListener("click", () => {
-      sourceEl.value = SAMPLE_TEXT;
-      renderSummary();
-      renderQuestions();
-      saveNotes();
-    });
+    function buildHybridSummaryPrompt(textPart) {
+      return (
+        "اجمع في منهجيتك بين:\n" +
+        "1) فكر NotebookLM: التزام صارم بالمصدر والمنهج المرفق فقط دون تأليف أو تخمين أو إضافة معلومات خارجية.\n" +
+        "2) فكر Claude: تنظيم هرمي واضح ومنسق (فكرة عامة، عناوين فرعية، نقاط تفصيلية مترابطة، وخلاصة مركزة).\n" +
+        "3) فكر Gemini: استيعاب شامل وواضح للمادة العلمية بلغة عربية سلسة ومباشرة.\n\n" +
+        "لخّص النص التالي وفق هذه المنهجية:\n\n" +
+        textPart
+      );
+    }
 
-    pdfInputEl.addEventListener("change", async (e) => {
+    function buildHybridQuestionsPrompt(sampleText, count, typeVal) {
+      return (
+        "اجمع في توليد الأسئلة بين التزام NotebookLM بالمصدر فقط، وتنظيم Claude الدقيق، واستيعاب Gemini.\n" +
+        "أنشئ " + count + " أسئلة مراجعة من المنهج والمادة العلمية في النص المرفق فقط.\n" +
+        getQuestionTypeInstruction(typeVal, count) + "\n" +
+        "قواعد صارمة:\n" +
+        "- لا تسأل أبداً عن اسم الدكتور أو الأستاذ أو مقدم المحاضرة أو بيانات الغلاف.\n" +
+        "- لا تخرج عن النص المرفق ولا تؤلف معلومات غير موجودة فيه.\n" +
+        "- اكتب كل سؤال بهذه الصيغة:\n" +
+        "السؤال: نص السؤال\n" +
+        "الإجابة: الإجابة الصحيحة مع توضيح مختصر من النص\n\n" +
+        "النص:\n" + sampleText
+      );
+    }
+
+    megaSwitchEl.onclick = () => {
+      megaMode = !megaMode;
+      localStorage.setItem(MEGA_STORE, String(megaMode));
+      refreshMegaBtn();
+      statusEl.textContent = megaMode
+        ? "تم تفعيل مفتاح الملفات الكبيرة (يتعامل مع النصوص والملفات الضخمة تلقائياً)."
+        : "تم ضبط الوضع العادي.";
+    };
+
+    qTypeEl.onchange = () => {
+      localStorage.setItem(QTYPE_STORE, qTypeEl.value);
+    };
+
+    document.getElementById("toggleKey").onclick = () => {
+      const hidden = apiKeyEl.type === "password";
+      apiKeyEl.type = hidden ? "text" : "password";
+      document.getElementById("toggleKey").textContent = hidden ? "إخفاء" : "إظهار";
+    };
+
+    document.getElementById("saveKey").onclick = () => {
+      const k = apiKeyEl.value.trim();
+      apiKeyEl.value = k;
+      localStorage.setItem(KEY_STORE, k);
+      localStorage.setItem(MODEL_STORE, modelEl.value);
+      refreshKeyBadge();
+      statusEl.textContent = k ? "تم حفظ المفتاح." : "تم مسح المفتاح.";
+    };
+
+    srcEl.addEventListener("input", updateSizeInfo);
+
+    document.getElementById("pdfFile").onchange = async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      try {
-        await extractPdfText(file);
-      } catch {
-        statusEl.textContent = "حدث خطأ أثناء قراءة ملف PDF.";
+
+      if (file.name.toLowerCase().endsWith(".txt") || file.type === "text/plain") {
+        statusEl.textContent = "جاري قراءة الملف النصي الكبير...";
+        const txt = await file.text();
+        srcEl.value = cleanText(txt);
+        saveState();
+        statusEl.textContent = "تم تحميل الملف النصي بالكامل (" + srcEl.value.length.toLocaleString("en-US") + " حرف).";
+        e.target.value = "";
+        return;
       }
+
+      if (!window.pdfjsLib) {
+        statusEl.textContent = "مكتبة PDF لم تُحمّل بعد، تأكد من الإنترنت.";
+        return;
+      }
+
+      statusEl.textContent = "جاري فتح ملف PDF الكبير...";
+      const buf = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+      const total = pdf.numPages;
+      const from = Math.max(1, Math.min(parseInt(document.getElementById("pFrom").value, 10) || 1, total));
+      const to = Math.max(from, Math.min(parseInt(document.getElementById("pTo").value, 10) || total, total));
+      const pages = [];
+
+      for (let p = from; p <= to; p++) {
+        if (p % 4 === 0 || p === to) {
+          statusEl.textContent = "جاري استخراج الصفحات... (" + p + " / " + to + ")";
+          await pauseUI();
+        }
+        const page = await pdf.getPage(p);
+        const c = await page.getTextContent();
+        pages.push(c.items.map(it => it.str).join(" "));
+      }
+
+      srcEl.value = cleanText(pages.join("\n\n"));
+      saveState();
+      statusEl.textContent = "تم استخراج الصفحات من " + from + " إلى " + to + " (من " + total + ").";
       e.target.value = "";
-    });
+    };
 
-    document.querySelectorAll(".btn-mode").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".btn-mode").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentMode = btn.dataset.mode;
-        renderSummary();
-        saveNotes();
-      });
-    });
+    document.getElementById("sumBtn").onclick = async () => {
+      const clean = cleanText(srcEl.value);
+      if (!clean) { statusEl.textContent = "أدخل نص أو ملف أولاً."; return; }
+      const chunkSize = megaMode ? 24000 : 14000;
+      const chunks = makeChunks(clean, chunkSize);
 
-    sourceEl.addEventListener("input", () => {
-      renderSummary();
-    });
+      document.getElementById("sumBtn").disabled = true;
+      try {
+        const parts = [];
+        for (let i = 0; i < chunks.length; i++) {
+          statusEl.textContent = "جاري معالجة الجزء " + (i + 1) + " من " + chunks.length + "...";
+          parts.push(await callGemini(buildHybridSummaryPrompt(chunks[i])));
+          await pauseUI();
+        }
+        let finalSum = parts.join("\n\n");
+        if (parts.length > 1) {
+          statusEl.textContent = "جاري دمج وتنسيق الملخص الكامل...";
+          finalSum = await callGemini(
+            "ادمج ونظّم الملخصات التالية في ملخص دراسي مفصّل ومنسق ومترابط بالعربية دون تكرار ممل أو خروج عن المصدر:\n\n" +
+            finalSum.slice(0, 42000)
+          );
+        }
+        sumOut.textContent = finalSum;
+        saveState();
+        statusEl.textContent = "تم إنشاء الملخص المفصّل بنجاح.";
+      } catch (err) {
+        statusEl.textContent = err.message;
+      } finally {
+        document.getElementById("sumBtn").disabled = false;
+      }
+    };
 
-    document.getElementById("generateQuestionsBtn").addEventListener("click", () => {
-      renderQuestions();
-      saveNotes();
-    });
+    document.getElementById("qBtn").onclick = async () => {
+      const clean = cleanText(srcEl.value);
+      if (!clean) { statusEl.textContent = "أدخل نص أو ملف أولاً."; return; }
+      const count = parseInt(document.getElementById("qCount").value, 10) || 15;
+      const typeVal = qTypeEl.value || "mix";
+      const chunkSize = megaMode ? 24000 : 14000;
+      const chunks = makeChunks(clean, chunkSize);
+      const maxPool = megaMode ? 42000 : 25000;
+      const sliceLen = Math.max(1800, Math.floor(maxPool / Math.max(1, chunks.length)));
+      const sample = chunks.map((c, idx) => "--- جزء " + (idx + 1) + " ---\n" + c.slice(0, sliceLen)).join("\n\n");
 
-    document.getElementById("saveNotesBtn").addEventListener("click", saveNotes);
-    document.getElementById("clearNotesBtn").addEventListener("click", clearSavedNotes);
-
-    document.getElementById("exportPdfBtn").addEventListener("click", () => {
-      saveNotes();
-      window.print();
-    });
-
-    document.getElementById("copySummaryBtn").addEventListener("click", () => {
-      copyText(summaryEl.textContent, "الملخص");
-    });
-
-    document.getElementById("copyQuestionsBtn").addEventListener("click", () => {
-      copyText(questionsEl.innerText, "الأسئلة");
-    });
-
-    if (!loadSavedNotes()) {
-      sourceEl.value = SAMPLE_TEXT;
-      renderSummary();
-      renderQuestions();
-    }
-  </script>
-</body>
-</html>
+      document.getElementById("qBtn").disabled = true;
+      statusEl.textContent = "جاري توليد " + count + " أسئلة من المنهج...";
+      try {
+        const out = await callGemini(buildHybridQuestionsPrompt(sample, count, typeVal));
