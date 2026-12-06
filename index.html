@@ -122,7 +122,13 @@
 
       <div class="btns" id="mainBtns">
         <button type="button" class="b-purple" id="sumBtn">ملخص مفصّل</button>
-        <button type="button" class="b-green" id="qBtn">بنك الأسئلة</button>
+        <div id="qOpts" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
+<input type="number" id="qCount" min="1" value="15" placeholder="عدد الأسئلة" style="width:120px" />
+<select id="qType"><option value="mix">نوع: مختلط</option><option value="mcq">اختر الإجابة الصحيحة</option><option value="tf">صح أم خطأ</option><option value="essay">مقالي</option></select>
+<select id="qLevel"><option value="mixed">كل المستويات</option><option value="easy">سهل</option><option value="medium">متوسط</option><option value="hard">صعب</option></select>
+<button id="qStop" type="button" disabled>إيقاف</button>
+</div>
+<button type="button" class="b-green" id="qBtn">بنك الأسئلة</button>
         <button type="button" class="b-amber" onclick="window.print()">طباعة / PDF</button>
       </div>
       <div class="row" style="margin-top:10px;margin-bottom:0;">
@@ -234,9 +240,7 @@
     }
 
     async function callGemini(prompt) {
-      const key = (CONFIG.apiKey || "").trim();
-      if (!key) throw new Error("أدخل مفتاح Gemini داخل CONFIG.apiKey في الكود.");
-      const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(CONFIG.model) + ":generateContent?key=" + encodeURIComponent(key);
+      const url = "/api/gemini?model=" + encodeURIComponent(CONFIG.model);
 
       const res = await fetch(url, {
         method: "POST",
@@ -448,6 +452,94 @@
 
     document.getElementById("copySum").onclick = () => navigator.clipboard?.writeText(sumOut.textContent);
     document.getElementById("copyQ").onclick = () => navigator.clipboard?.writeText(qOut.innerText);
+
+    (function () {
+  const qCountEl = document.getElementById("qCount");
+  const qTypeEl = document.getElementById("qType");
+  const qLevelEl = document.getElementById("qLevel");
+  const qStopEl = document.getElementById("qStop");
+  const BATCH = 10;
+  const PARALLEL = 5;
+  let stopFlag = false;
+  qStopEl.onclick = () => { stopFlag = true; qStopEl.disabled = true; };
+  const levelText = {
+    easy: "كل الأسئلة مستوى سهل (تذكّر وفهم مباشر).",
+    medium: "كل الأسئلة مستوى متوسط (فهم وتطبيق).",
+    hard: "كل الأسئلة مستوى صعب (تحليل وربط واستنتاج).",
+    mixed: "وزّع الأسئلة بالتساوي بين سهل ومتوسط وصعب."
+  };
+  const HEAD = /^\s*(?:\*{1,2}|#+\s*)?\s*(?:السؤال|سؤال|س|Q|q)\s*[\d٠-٩]*\s*\*{0,2}\s*[:：.\-)]/;
+  function parse(out) {
+    const items = [];
+    let cur = [];
+    for (const ln of out.split("\n")) {
+      if (HEAD.test(ln) && cur.length) { items.push(cur.join("\n")); cur = []; }
+      cur.push(ln);
+    }
+    if (cur.length) items.push(cur.join("\n"));
+    return items.map((x) => x.trim()).filter((x) => HEAD.test(x) && x.length > 20);
+  }
+  document.getElementById("qBtn").onclick = async () => {
+    const clean = cleanText(srcEl.value);
+    if (!clean) { statusEl.textContent = "الصق نص المحاضرة الأول."; return; }
+    const total = Math.max(1, parseInt(qCountEl.value, 10) || 15);
+    const typeVal = qTypeEl.value;
+    const level = qLevelEl.value;
+    const chunks = makeChunks(clean, CONFIG.chunkSize);
+    const per = Math.min(chunks.length, 4);
+    const sliceLen = Math.max(1800, Math.floor(CONFIG.maxQuestionPool / per));
+    const blocks = [];
+    let job = 0, bad = 0, errMsg = "";
+    stopFlag = false;
+    document.getElementById("qBtn").disabled = true;
+    qStopEl.disabled = false;
+    const run = async (n, j) => {
+      const start = (j * per) % chunks.length;
+      const parts = [];
+      for (let k = 0; k < per; k++) {
+        const idx = (start + k) % chunks.length;
+        parts.push("--- جزء " + (idx + 1) + " ---\n" + chunks[idx].slice(0, sliceLen));
+      }
+      const extra = "\n\nتعليمات إضافية مهمة:\n- اكتب بالضبط " + n + " سؤال، لا أقل.\n- ابدأ كل سؤال بترقيم صريح بالشكل س1: ثم س2: وهكذا.\n- " + levelText[level];
+      const out = await callGemini(buildHybridQuestionsPrompt(parts.join("\n\n"), n, typeVal) + extra);
+      window.__raw = out; return parse(out);
+    };
+    try {
+      const maxJobs = Math.ceil(total / BATCH) * 3 + 4;
+      while (blocks.length < total && !stopFlag && job < maxJobs && bad < 2) {
+        const remaining = total - blocks.length;
+        const k = Math.min(PARALLEL, Math.ceil(remaining / BATCH));
+        const tasks = [];
+        let left = remaining;
+        for (let t = 0; t < k; t++) {
+          const n = Math.min(BATCH, left);
+          left -= n;
+          tasks.push(run(n, job++));
+        }
+        statusEl.textContent = "جاري التوليد... تم " + blocks.length + " من " + total;
+        const res = await Promise.allSettled(tasks);
+        let added = 0;
+        for (const r of res) {
+          if (r.status === "fulfilled") {
+            for (const it of r.value) { if (blocks.length < total) { blocks.push(it); added++; } }
+          } else {
+            errMsg = (r.reason && r.reason.message) ? r.reason.message : String(r.reason);
+          }
+        }
+        bad = added ? 0 : bad + 1;
+      }
+      const finalText = blocks.map((b, i) => b.replace(HEAD, "س" + (i + 1) + ":")).join("\n\n");
+      if (blocks.length) {
+        renderQuestions(finalText, blocks.length);
+        try { saveState(); } catch (e) {}
+      }
+      statusEl.textContent = "تم توليد " + blocks.length + " سؤال" + (blocks.length < total ? " (من " + total + " المطلوبين)" : "") + (errMsg ? " | خطأ: " + errMsg : "") + (!blocks.length && window.__raw ? " | رد Gemini: " + String(window.__raw).slice(0, 300) : "");
+    } finally {
+      document.getElementById("qBtn").disabled = false;
+      qStopEl.disabled = true;
+    }
+  };
+})();
 
     loadState();
   </script>
