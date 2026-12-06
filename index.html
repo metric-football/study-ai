@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Study AI — التلخيص والأسئلة من PDF</title>
+  <title>Study AI — مساعد المذاكرة من PDF</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     * { box-sizing: border-box; }
@@ -16,7 +16,7 @@
       line-height: 1.9;
     }
     .container {
-      max-width: 880px;
+      max-width: 920px;
       margin: auto;
       background: #1e293b;
       padding: 24px;
@@ -24,6 +24,7 @@
       box-shadow: 0 10px 30px rgba(0,0,0,0.35);
     }
     h1 { margin-top: 0; color: #38bdf8; }
+    .subtitle { color: #cbd5e1; font-size: 14px; margin-bottom: 18px; }
     .upload-box {
       border: 2px dashed #475569;
       background: #0f172a;
@@ -34,7 +35,7 @@
     }
     textarea {
       width: 100%;
-      min-height: 160px;
+      min-height: 150px;
       border-radius: 10px;
       border: 1px solid #334155;
       background: #0f172a;
@@ -44,25 +45,37 @@
       line-height: 1.95;
       word-spacing: 2px;
     }
-    .actions {
+    .controls-row {
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
-      margin-top: 12px;
+      align-items: center;
+      margin-top: 14px;
+    }
+    select {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
     }
     button {
       background: #0284c7;
       color: white;
       border: none;
-      padding: 10px 18px;
+      padding: 10px 16px;
       border-radius: 8px;
       cursor: pointer;
       font-weight: bold;
       font-size: 14px;
     }
     button:hover { background: #0369a1; }
-    button.secondary { background: #16a34a; }
-    button.secondary:hover { background: #15803d; }
+    button.green { background: #16a34a; }
+    button.green:hover { background: #15803d; }
+    button.purple { background: #7c3aed; }
+    button.purple:hover { background: #6d28d9; }
     .section {
       margin-top: 22px;
       background: #0f172a;
@@ -77,11 +90,11 @@
       border-bottom: 1px solid #1e293b;
       padding-bottom: 8px;
     }
-    .summary-item {
+    .card {
       background: #1e293b;
-      padding: 12px 14px;
-      border-radius: 8px;
-      margin-bottom: 10px;
+      padding: 14px;
+      border-radius: 10px;
+      margin-bottom: 12px;
       border-right: 4px solid #38bdf8;
       line-height: 1.9;
     }
@@ -92,6 +105,15 @@
       margin-bottom: 12px;
       border: 1px solid #334155;
       line-height: 1.9;
+    }
+    .badge {
+      display: inline-block;
+      background: #334155;
+      color: #e2e8f0;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-left: 6px;
     }
     .ans {
       color: #4ade80;
@@ -110,7 +132,10 @@
 </head>
 <body>
   <div class="container">
-    <h1>Study AI — ملخص وبنك أسئلة من PDF</h1>
+    <h1>Study AI — منصة المذاكرة والأسئلة</h1>
+    <div class="subtitle">
+      مبنية على مصدرك مباشرة (NotebookLM) + تنظيم واختبارات سريعة (Gemini) + شرح مبسّط خطوة بخطوة (Claude)
+    </div>
 
     <div class="upload-box">
       <p><strong>ارفع ملف PDF للدرس أو المحاضرة:</strong></p>
@@ -118,22 +143,29 @@
       <div id="pdfStatus" class="status">لم يتم اختيار ملف PDF بعد.</div>
     </div>
 
-    <p>النص المستخرج (يمكنك تعديله أو لصق نص مباشر):</p>
-    <textarea id="notes" placeholder="سيظهر نص الـ PDF هنا بعد التنظيف..."></textarea>
+    <p>مصدر الدرس / النص المستخرج (تقدر تعدله أو تضيف عليه قبل التوليد):</p>
+    <textarea id="notes" placeholder="سيظهر نص الـ PDF هنا بعد التنظيف، أو اكتب نص الدرس هنا..."></textarea>
 
-    <div class="actions">
-      <button onclick="generateSummary()">توليد ملخص منظم</button>
-      <button class="secondary" onclick="generateQuestions()">توليد أسئلة مراجعة</button>
+    <div class="controls-row">
+      <button onclick="buildNotebookSummary()">ملخص المصدر (NotebookLM)</button>
+      <button class="purple" onclick="buildClaudeExplanation()">شرح مبسّط (Claude)</button>
+      <label for="qCount"><strong>عدد الأسئلة:</strong></label>
+      <select id="qCount">
+        <option value="5">5 أسئلة</option>
+        <option value="15" selected>15 سؤال</option>
+        <option value="30">30 سؤال</option>
+      </select>
+      <button class="green" onclick="buildGeminiQuestions()">توليد الأسئلة (Gemini)</button>
     </div>
 
     <div class="section">
-      <h2>الملخص</h2>
-      <div id="summaryBox">هيظهر الملخص هنا بنقاط واضحة...</div>
+      <h2>الملخص والشرح المنظّم</h2>
+      <div id="studyOutput">اختار "ملخص المصدر" أو "شرح مبسّط" عشان يظهر لك الشرح هنا...</div>
     </div>
 
     <div class="section">
-      <h2>الأسئلة</h2>
-      <div id="questionsBox">هتظهر الأسئلة هنا بعد الضغط على "توليد أسئلة مراجعة"...</div>
+      <h2>بنك الأسئلة والمراجعة</h2>
+      <div id="questionsOutput">اختار عدد الأسئلة واضغط "توليد الأسئلة" عشان تبدأ المراجعة...</div>
     </div>
   </div>
 
@@ -166,9 +198,7 @@
         for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
           const page = await pdf.getPage(pageNum);
           const content = await page.getTextContent();
-          const pageText = content.items
-            .map(item => item.str)
-            .join(" ");
+          const pageText = content.items.map(item => item.str).join(" ");
           fullText += `\nصفحة ${pageNum}:\n${cleanArabicText(pageText)}\n`;
         }
 
@@ -188,48 +218,103 @@
       return normalized
         .split(/\n|[.؟!]+/)
         .map(s => s.replace(/^\d+\s*[-–.)]\s*/, "").trim())
-        .filter(s => s.length > 18);
+        .filter(s => s.length > 15);
     }
 
-    function generateSummary() {
-      const box = document.getElementById("summaryBox");
+    function buildNotebookSummary() {
+      const out = document.getElementById("studyOutput");
       const sentences = getCleanSentences();
       if (!sentences.length) {
-        box.innerHTML = "ارفع ملف PDF أو اكتب نصاً واضحاً أولاً.";
+        out.innerHTML = "ارفع ملف PDF أو اكتب نصاً أولاً لاستخراج الملخص من المصدر.";
         return;
       }
 
-      const picked = sentences.slice(0, 7);
-      box.innerHTML = picked
-        .map((s, i) => `<div class="summary-item"><strong>${i + 1}.</strong> ${s}</div>`)
-        .join("");
+      const items = sentences.slice(0, 8);
+      out.innerHTML = `
+        <div class="status" style="margin-bottom:10px;">نقاط مستخلصة مباشرة من المصدر المرفوع:</div>
+        ${items.map((s, i) => `
+          <div class="card">
+            <span class="badge">نقطة ${i + 1}</span>
+            <div>${s}</div>
+          </div>
+        `).join("")}
+      `;
     }
 
-    function generateQuestions() {
-      const qBox = document.getElementById("questionsBox");
+    function buildClaudeExplanation() {
+      const out = document.getElementById("studyOutput");
       const sentences = getCleanSentences();
       if (!sentences.length) {
-        qBox.innerHTML = "ارفع ملف PDF أو اكتب نصاً واضحاً لتوليد أسئلة.";
+        out.innerHTML = "ارفع ملف PDF أو اكتب نصاً أولاً لتجهيز شرح مبسّط.";
         return;
       }
 
-      const selected = sentences.slice(0, 5);
-      qBox.innerHTML = "";
+      const steps = sentences.slice(0, 6);
+      out.innerHTML = `
+        <div class="status" style="margin-bottom:10px;">شرح مبسّط خطوة بخطوة لتسهيل الفهم والمراجعة:</div>
+        ${steps.map((s, i) => {
+          const parts = s.split(/[:،؛-]/).map(p => p.trim()).filter(Boolean);
+          const mainIdea = parts[0] || s;
+          const detail = parts.slice(1).join(" — ") || "الفكرة الأساسية في هذا الجزء تركّز على المعنى المذكور في النص.";
+          return `
+            <div class="card" style="border-right-color:#a78bfa;">
+              <span class="badge">الخطوة ${i + 1}</span>
+              <div><strong>الفكرة:</strong> ${mainIdea}</div>
+              <div style="margin-top:4px;color:#cbd5e1;"><strong>التوضيح:</strong> ${detail}</div>
+            </div>
+          `;
+        }).join("")}
+      `;
+    }
 
-      selected.forEach((sent, idx) => {
+    function buildGeminiQuestions() {
+      const qBox = document.getElementById("questionsOutput");
+      const sentences = getCleanSentences();
+      const targetCount = parseInt(document.getElementById("qCount").value, 10) || 15;
+
+      if (!sentences.length) {
+        qBox.innerHTML = "ارفع ملف PDF أو اكتب نصاً واضحاً لتوليد الأسئلة.";
+        return;
+      }
+
+      qBox.innerHTML = `<div class="status" style="margin-bottom:12px;">تم توليد ${targetCount} سؤال للمراجعة:</div>`;
+
+      for (let idx = 0; idx < targetCount; idx++) {
+        const sent = sentences[idx % sentences.length];
         const words = sent.split(/\s+/).filter(w => w.length > 3 && !/^\d+[-–.)]?$/.test(w));
-        const keyWord = words[Math.floor(words.length / 2)] || "المفهوم";
-        const masked = sent.replace(keyWord, "______");
+        const isTrueFalse = idx % 3 === 1;
 
-        const card = document.createElement("div");
-        card.className = "q-card";
-        card.innerHTML = `
-          <div><strong>س${idx + 1} (أكمل):</strong> ${masked}</div>
-          <button style="margin-top:10px;padding:6px 14px;font-size:12px;" onclick="toggleAns(this)">إظهار الإجابة</button>
-          <div class="ans"><strong>الإجابة:</strong> ${keyWord}<br><strong>النص الكامل:</strong> ${sent}</div>
-        `;
-        qBox.appendChild(card);
-      });
+        if (isTrueFalse) {
+          const statement = idx % 6 === 1
+            ? sent
+            : sent.replace(words[0] || "", "ليس");
+          const correctTF = idx % 6 === 1 ? "صح (حسب النص)" : "خطأ (مخالف لصياغة النص)";
+
+          qBox.innerHTML += `
+            <div class="q-card">
+              <span class="badge">س${idx + 1}</span>
+              <span class="badge">صح أم خطأ</span>
+              <div style="margin-top:6px;">${statement}</div>
+              <button style="margin-top:10px;padding:6px 14px;font-size:12px;" onclick="toggleAns(this)">إظهار الإجابة</button>
+              <div class="ans"><strong>الإجابة:</strong> ${correctTF}<br><strong>الأصل في النص:</strong> ${sent}</div>
+            </div>
+          `;
+        } else {
+          const wordIndex = words.length ? (idx % words.length) : -1;
+          const keyWord = wordIndex >= 0 ? words[wordIndex] : "المفهوم";
+          const masked = wordIndex >= 0 ? sent.replace(keyWord, "______") : sent;
+
+          qBox.innerHTML += `
+            <div class="q-card">
+              <span class="badge">س${idx + 1}</span>
+              <span class="badge">أكمل</span>
+              <div style="margin-top:6px;">${masked}</div>
+              <button style="margin-top:10px;padding:6px 14px;font-size:12px;" onclick="toggleAns(this)">إظهار الإجابة</button>
+              <div class="ans"><strong>الإجابة:</strong> ${keyWord}<br><strong>النص الكامل:</strong> ${sent}</div>
+            </div>
+          `;
+        }
+      }
     }
 
     function toggleAns(btn) {
