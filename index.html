@@ -11,15 +11,14 @@
   <style>
     :root {
       --bg-main: #070b14;
-      --bg-card: rgba(17, 24, 39, 0.85);
-      --bg-soft: rgba(30, 41, 59, 0.65);
-      --border: rgba(148, 163, 184, 0.16);
+      --bg-card: rgba(17, 24, 39, 0.88);
+      --bg-soft: rgba(30, 41, 59, 0.72);
+      --border: rgba(148, 163, 184, 0.18);
       --text-main: #f1f5f9;
       --text-muted: #94a3b8;
       --accent-blue: #38bdf8;
       --accent-indigo: #818cf8;
       --accent-emerald: #34d399;
-      --accent-amber: #fbbf24;
     }
 
     * { box-sizing: border-box; }
@@ -27,8 +26,8 @@
     body {
       font-family: "Cairo", system-ui, -apple-system, sans-serif;
       background:
-        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.14), transparent 35%),
-        radial-gradient(circle at 88% 15%, rgba(129, 140, 248, 0.14), transparent 35%),
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.15), transparent 35%),
+        radial-gradient(circle at 88% 15%, rgba(129, 140, 248, 0.15), transparent 35%),
         var(--bg-main);
       color: var(--text-main);
       margin: 0;
@@ -43,7 +42,7 @@
     }
 
     .hero {
-      background: linear-gradient(135deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.9));
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.88), rgba(15, 23, 42, 0.92));
       border: 1px solid var(--border);
       backdrop-filter: blur(14px);
       border-radius: 20px;
@@ -117,11 +116,6 @@
       border-radius: 18px;
       padding: 20px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
-      transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-
-    .glass-card:hover {
-      border-color: rgba(56, 189, 248, 0.35);
     }
 
     .dropzone {
@@ -130,7 +124,6 @@
       border-radius: 14px;
       padding: 16px;
       text-align: center;
-      margin-top: 10px;
     }
 
     .dropzone h3 {
@@ -175,7 +168,6 @@
       word-spacing: 2px;
       resize: vertical;
       outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     textarea:focus {
@@ -222,7 +214,7 @@
       font-weight: 700;
       font-size: 14px;
       color: #fff;
-      transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.15s ease, filter 0.2s ease;
     }
 
     button:hover {
@@ -230,33 +222,12 @@
       filter: brightness(1.08);
     }
 
-    button:active {
-      transform: translateY(0);
-    }
-
-    .btn-blue {
-      background: linear-gradient(135deg, #0284c7, #2563eb);
-      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.3);
-    }
-
-    .btn-purple {
-      background: linear-gradient(135deg, #7c3aed, #6d28d9);
-      box-shadow: 0 6px 18px rgba(109, 40, 217, 0.3);
-    }
-
-    .btn-green {
-      background: linear-gradient(135deg, #059669, #16a34a);
-      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.3);
-    }
-
-    .btn-amber {
-      background: linear-gradient(135deg, #d97706, #ea580c);
-      box-shadow: 0 6px 18px rgba(217, 119, 6, 0.25);
-    }
-
-    .btn-red {
-      background: linear-gradient(135deg, #dc2626, #b91c1c);
-    }
+    .btn-blue { background: linear-gradient(135deg, #0284c7, #2563eb); }
+    .btn-purple { background: linear-gradient(135deg, #7c3aed, #6d28d9); }
+    .btn-green { background: linear-gradient(135deg, #059669, #16a34a); }
+    .btn-amber { background: linear-gradient(135deg, #d97706, #ea580c); }
+    .btn-red { background: linear-gradient(135deg, #dc2626, #b91c1c); }
+    .btn-teal { background: linear-gradient(135deg, #0d9488, #0284c7); }
 
     .btn-sm {
       padding: 6px 14px;
@@ -265,14 +236,14 @@
       margin-top: 10px;
     }
 
-    .section-card {
-      margin-top: 20px;
-    }
+    .section-card { margin-top: 20px; }
 
     .section-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
       border-bottom: 1px solid var(--border);
       padding-bottom: 10px;
       margin-bottom: 14px;
@@ -294,9 +265,7 @@
       margin-bottom: 12px;
     }
 
-    .item-card.claude {
-      border-right-color: var(--accent-indigo);
-    }
+    .item-card.claude { border-right-color: var(--accent-indigo); }
 
     .q-card {
       background: var(--bg-soft);
@@ -336,11 +305,74 @@
       color: var(--text-muted);
       margin-top: 10px;
     }
+
+    .warn {
+      color: #fca5a5;
+      font-weight: 700;
+    }
+
+    /* تنسيق الطباعة وتحويل الصفحة إلى PDF نظيف ومنسّق */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .container {
+        max-width: 100% !important;
+      }
+      .glass-card {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        margin-top: 12px !important;
+        page-break-inside: avoid;
+      }
+      .section-header h2 {
+        color: #0f172a !important;
+        border-bottom: 2px solid #0284c7 !important;
+      }
+      .item-card, .q-card {
+        background: #f8fafc !important;
+        border: 1px solid #cbd5e1 !important;
+        color: #0f172a !important;
+        page-break-inside: avoid;
+      }
+      .badge {
+        background: #e0f2fe !important;
+        color: #0369a1 !important;
+        border: 1px solid #bae6fd !important;
+      }
+      .ans {
+        display: block !important;
+        color: #047857 !important;
+        border-top-color: #cbd5e1 !important;
+      }
+      .print-only-header {
+        display: block !important;
+        border-bottom: 2px solid #0284c7;
+        padding-bottom: 10px;
+        margin-bottom: 16px;
+      }
+    }
+
+    .print-only-header {
+      display: none;
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <header class="hero">
+    <div class="print-only-header">
+      <h2 style="margin:0;color:#0284c7;">Study AI — ملخص ومراجعة دراسية منسّقة</h2>
+      <div id="printMeta" style="font-size:12px;color:#475569;margin-top:4px;"></div>
+    </div>
+
+    <header class="hero no-print">
       <div class="hero-top">
         <h1>Study AI</h1>
         <div class="pills">
@@ -350,11 +382,11 @@
         </div>
       </div>
       <p class="subtitle">
-        منصة مذاكرة حديثة: ارفع ملف PDF بتنسيق عربي واضح، أو فرّغ محاضرة صوت وفيديو، وولّد ملخص وشرح وأسئلة (5 / 15 / 30).
+        منصة مذاكرة حديثة: ارفع ملف PDF بتنسيق عربي واضح، أو فرّغ محاضرة صوت وفيديو، وولّد ملخص وشرح وأسئلة وصدّرها PDF منسّق.
       </p>
     </header>
 
-    <div class="grid-inputs">
+    <div class="grid-inputs no-print">
       <section class="glass-card">
         <div class="dropzone">
           <h3>ملف PDF للمحاضرة</h3>
@@ -370,9 +402,9 @@
           <p class="subtitle" style="margin:0 0 10px;">ارفع ملف صوت/فيديو أو سجّل مباشرة من المايك</p>
           <input type="file" id="mediaInput" accept="audio/*,video/*" />
           <div class="toolbar" style="justify-content:center;">
-            <button type="button" class="btn-amber btn-sm" onclick="startMediaTranscript()">تفريغ الملف</button>
-            <button type="button" id="micBtn" class="btn-green btn-sm" onclick="toggleMicRecording()">تسجيل بالمايك</button>
-            <button type="button" class="btn-red btn-sm" onclick="stopSpeechRecognition()">إيقاف</button>
+            <button type="button" id="btnMediaTranscribe" class="btn-amber btn-sm">تفريغ الملف</button>
+            <button type="button" id="micBtn" class="btn-green btn-sm">تسجيل بالمايك</button>
+            <button type="button" id="btnStopSpeech" class="btn-red btn-sm">إيقاف</button>
           </div>
           <div id="mediaStatus" class="status">جاهز لاستقبال صوت أو فيديو أو تسجيل صوتي.</div>
           <video id="videoPreview" controls style="display:none;"></video>
@@ -381,13 +413,13 @@
       </section>
     </div>
 
-    <section class="glass-card">
+    <section class="glass-card no-print">
       <label for="notes" class="field-label">نص المحاضرة / المصدر الدراسي</label>
       <textarea id="notes" placeholder="هيظهر هنا نص الـ PDF أو تفريغ الصوت والفيديو، أو اكتب أي نص عايز تذاكره..."></textarea>
 
       <div class="toolbar">
-        <button type="button" class="btn-blue" onclick="buildNotebookSummary()">ملخص المصدر (NotebookLM)</button>
-        <button type="button" class="btn-purple" onclick="buildClaudeExplanation()">شرح مبسّط (Claude)</button>
+        <button type="button" id="btnSummary" class="btn-blue">ملخص المصدر (NotebookLM)</button>
+        <button type="button" id="btnExplain" class="btn-purple">شرح مبسّط (Claude)</button>
 
         <div class="count-box">
           <label for="qCount"><strong>عدد الأسئلة:</strong></label>
@@ -398,28 +430,34 @@
           </select>
         </div>
 
-        <button type="button" class="btn-green" onclick="buildGeminiQuestions()">توليد الأسئلة (Gemini)</button>
+        <button type="button" id="btnQuestions" class="btn-green">توليد الأسئلة (Gemini)</button>
+        <button type="button" id="btnExportAllPdf" class="btn-teal">تصدير الكل PDF منسّق</button>
       </div>
+      <div id="exportStatus" class="status"></div>
     </section>
 
-    <section class="glass-card section-card">
+    <section class="glass-card section-card" id="studySection">
       <div class="section-header">
         <h2>الملخص والشرح المنظّم</h2>
+        <button type="button" id="btnExportStudyPdf" class="btn-teal btn-sm no-print" style="margin:0;">حفظ الملخص PDF</button>
       </div>
       <div id="studyOutput" class="status" style="margin:0;">اختار "ملخص المصدر" أو "شرح مبسّط" لعرض النتيجة هنا.</div>
     </section>
 
-    <section class="glass-card section-card">
+    <section class="glass-card section-card" id="questionsSection">
       <div class="section-header">
         <h2>بنك الأسئلة والمراجعة</h2>
+        <button type="button" id="btnExportQuestionsPdf" class="btn-teal btn-sm no-print" style="margin:0;">حفظ الأسئلة PDF</button>
       </div>
       <div id="questionsOutput" class="status" style="margin:0;">اختار عدد الأسئلة واضغط "توليد الأسئلة" لبدء المراجعة.</div>
     </section>
   </div>
 
   <script>
-    pdfjsLib.GlobalWorkerOptions.workerSrc =
-      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
 
     let recognition = null;
     let isListening = false;
@@ -429,8 +467,8 @@
       let result = "";
       let prevItem = null;
 
-      for (const item of items) {
-        if (!item.str) continue;
+      for (const item of items || []) {
+        if (!item || !item.str) continue;
         const str = item.str;
 
         if (!prevItem) {
@@ -439,15 +477,15 @@
           continue;
         }
 
-        const prevY = prevItem.transform[5];
-        const currY = item.transform[5];
+        const prevY = prevItem.transform ? prevItem.transform[5] : 0;
+        const currY = item.transform ? item.transform[5] : 0;
         const yDiff = Math.abs(currY - prevY);
 
         if (yDiff > 6) {
           result += "\n" + str;
         } else {
-          const prevX = prevItem.transform[4];
-          const currX = item.transform[4];
+          const prevX = prevItem.transform ? prevItem.transform[4] : 0;
+          const currX = item.transform ? item.transform[4] : 0;
           const fontSize = Math.max(prevItem.height || 10, item.height || 10, 8);
           const xGap = Math.abs(currX - prevX);
           const prevWidth = prevItem.width || (prevItem.str.length * fontSize * 0.45);
@@ -469,7 +507,7 @@
     }
 
     function cleanArabicText(raw) {
-      return raw
+      return String(raw || "")
         .replace(/[ \t]+/g, " ")
         .replace(/(\d+)\s*[-–.)]/g, "\n$1- ")
         .replace(/([:؛!؟])/g, "$1\n")
@@ -485,189 +523,120 @@
       notesEl.value = current ? `${current}\n${textChunk.trim()}` : textChunk.trim();
     }
 
-    document.getElementById("pdfInput").addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      const status = document.getElementById("pdfStatus");
-      if (!file) return;
-
-      status.textContent = "جاري قراءة وتنسيق ملف PDF...";
-      try {
-        const buffer = await file.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
-        let fullText = "";
-
-        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-          const page = await pdf.getPage(pageNum);
-          const content = await page.getTextContent();
-          const pageText = reconstructPageText(content.items);
-          fullText += `\nصفحة ${pageNum}:\n${cleanArabicText(pageText)}\n`;
-        }
-
-        document.getElementById("notes").value = fullText.trim();
-        status.textContent = `تم استخراج وتنسيق النص (${pdf.numPages} صفحة).`;
-      } catch (err) {
-        status.textContent = "تعذر قراءة النص من الـ PDF (قد يكون مصوراً/سكانر وليس نصاً).";
-      }
-    });
-
-    document.getElementById("mediaInput").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      const videoEl = document.getElementById("videoPreview");
-      const audioEl = document.getElementById("audioPreview");
-      const statusEl = document.getElementById("mediaStatus");
-
-      videoEl.style.display = "none";
-      audioEl.style.display = "none";
-
-      if (!file) return;
-
-      const url = URL.createObjectURL(file);
-      if (file.type.startsWith("video/")) {
-        videoEl.src = url;
-        videoEl.style.display = "block";
-      } else {
-        audioEl.src = url;
-        audioEl.style.display = "block";
-      }
-
-      statusEl.textContent = `تم تحميل (${file.name}). اضغط "تفريغ الملف" لبدء تحويل الكلام لنص.`;
-    });
-
-    function initSpeechRecognizer() {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRecognition) {
-        document.getElementById("mediaStatus").textContent =
-          "المتصفح الحالي لا يدعم التفريغ الصوتي المباشر؛ استخدم Chrome أو أضف النص يدوياً.";
-        return null;
-      }
-
-      const rec = new SpeechRecognition();
-      rec.lang = "ar-EG";
-      rec.continuous = true;
-      rec.interimResults = true;
-      lastFinalTranscript = "";
-
-      rec.onresult = (event) => {
-        let newFinal = "";
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const transcript = event.results[i][0].transcript;
-          if (event.results[i].isFinal) {
-            newFinal += transcript + " ";
-          }
-        }
-        if (newFinal.trim() && newFinal.trim() !== lastFinalTranscript.trim()) {
-          lastFinalTranscript = newFinal.trim();
-          appendToNotes(cleanArabicText(lastFinalTranscript));
-        }
-      };
-
-      rec.onerror = (event) => {
-        document.getElementById("mediaStatus").textContent =
-          `تنبيه أثناء التفريغ الصوتي: ${event.error || "تحقق من إذن الصوت"}`;
-      };
-
-      rec.onend = () => {
-        if (isListening) {
-          try { rec.start(); } catch (_) {}
-        } else {
-          document.getElementById("micBtn").textContent = "تسجيل بالمايك";
-        }
-      };
-
-      return rec;
-    }
-
-    function startMediaTranscript() {
-      const videoEl = document.getElementById("videoPreview");
-      const audioEl = document.getElementById("audioPreview");
-      const activeMedia = videoEl.style.display === "block" ? videoEl : (audioEl.style.display === "block" ? audioEl : null);
-      const statusEl = document.getElementById("mediaStatus");
-
-      if (!activeMedia) {
-        statusEl.textContent = "اختر ملف صوت أو فيديو أولاً.";
-        return;
-      }
-
-      recognition = initSpeechRecognizer();
-      if (!recognition) return;
-
-      isListening = true;
-      activeMedia.play().catch(() => {});
-      try {
-        recognition.start();
-        statusEl.textContent = "جاري تشغيل الملف وتفريغ الكلام في صندوق النص...";
-      } catch (_) {}
-    }
-
-    function toggleMicRecording() {
-      const statusEl = document.getElementById("mediaStatus");
-      const micBtn = document.getElementById("micBtn");
-
-      if (!isListening) {
-        recognition = initSpeechRecognizer();
-        if (!recognition) return;
-        isListening = true;
-        micBtn.textContent = "جاري التسجيل...";
-        statusEl.textContent = "المايك شغال الآن... اتكلم وهيتكتب كلامك تلقائياً.";
-        try { recognition.start(); } catch (_) {}
-      } else {
-        stopSpeechRecognition();
-      }
-    }
-
-    function stopSpeechRecognition() {
-      isListening = false;
-      if (recognition) {
-        try { recognition.stop(); } catch (_) {}
-      }
-      document.getElementById("micBtn").textContent = "تسجيل بالمايك";
-      document.getElementById("mediaStatus").textContent = "تم إيقاف التفريغ الصوتي.";
-    }
-
     function getCleanSentences() {
       const raw = document.getElementById("notes").value
         .replace(/صفحة\s*\d+\s*:/g, "\n");
       const normalized = cleanArabicText(raw);
       if (!normalized) return [];
 
-      return normalized
-        .split(/\n|[.؟!]+/)
+      let parts = normalized
+        .split(/\n|[.؟!؛]+/)
         .map(s => s.replace(/^\d+\s*[-–.)]\s*/, "").trim())
-        .filter(s => s.length > 15);
+        .filter(s => s.length >= 6);
+
+      if (!parts.length && normalized.length >= 2) {
+        parts = [normalized];
+      }
+      return parts;
     }
 
     function buildNotebookSummary() {
       const out = document.getElementById("studyOutput");
-      const sentences = getCleanSentences();
-      if (!sentences.length) {
-        out.innerHTML = "ارفع ملف PDF أو فرّغ صوت/فيديو أو اكتب نصاً أولاً لاستخراج الملخص.";
-        return;
-      }
+      try {
+        const sentences = getCleanSentences();
+        if (!sentences.length) {
+          out.innerHTML = '<span class="warn">اكتب نصاً أو ارفع ملف PDF أولاً عشان يطلع الملخص.</span>';
+          return;
+        }
 
-      const items = sentences.slice(0, 8);
-      out.innerHTML = `
-        <div class="status" style="margin-bottom:12px;">نقاط مستخلصة مباشرة من المصدر المرفوع:</div>
-        ${items.map((s, i) => `
-          <div class="item-card">
-            <span class="badge">نقطة ${i + 1}</span>
-            <div style="margin-top:6px;">${s}</div>
-          </div>
-        `).join("")}
-      `;
+        const items = sentences.slice(0, 8);
+        out.innerHTML = `
+          <div class="status" style="margin-bottom:12px;">نقاط مستخلصة مباشرة من المصدر (${items.length} نقطة):</div>
+          ${items.map((s, i) => `
+            <div class="item-card">
+              <span class="badge">نقطة ${i + 1}</span>
+              <div style="margin-top:6px;">${s}</div>
+            </div>
+          `).join("")}
+        `;
+      } catch (err) {
+        out.innerHTML = `<span class="warn">حدث خطأ أثناء توليد الملخص: ${err.message}</span>`;
+      }
     }
 
     function buildClaudeExplanation() {
       const out = document.getElementById("studyOutput");
-      const sentences = getCleanSentences();
-      if (!sentences.length) {
-        out.innerHTML = "ارفع ملف PDF أو فرّغ صوت/فيديو أو اكتب نصاً أولاً لتجهيز شرح مبسّط.";
-        return;
-      }
+      try {
+        const sentences = getCleanSentences();
+        if (!sentences.length) {
+          out.innerHTML = '<span class="warn">اكتب نصاً أو ارفع ملف PDF أولاً عشان يطلع الشرح المبسط.</span>';
+          return;
+        }
 
-      const steps = sentences.slice(0, 6);
-      out.innerHTML = `
-        <div class="status" style="margin-bottom:12px;">شرح مبسّط خطوة بخطوة لتسهيل الفهم والمراجعة:</div>
-        ${steps.map((s, i) => {
-          const parts = s.split(/[:،؛-]/).map(p => p.trim()).filter(Boolean);
-          const mainIdea = parts[0] || s;
-          const detail = parts.slice(1).join(" — ") || "الفكرة الأساسية في هذ
+        const steps = sentences.slice(0, 6);
+        out.innerHTML = `
+          <div class="status" style="margin-bottom:12px;">شرح مبسّط خطوة بخطوة (${steps.length} خطوات):</div>
+          ${steps.map((s, i) => {
+            const parts = s.split(/[:،؛-]/).map(p => p.trim()).filter(Boolean);
+            const mainIdea = parts[0] || s;
+            const detail = parts.slice(1).join(" — ") || "الفكرة الأساسية في هذا الجزء تركّز على المعنى المذكور في النص.";
+            return `
+              <div class="item-card claude">
+                <span class="badge" style="background:rgba(167,139,250,0.16);color:#ddd6fe;">الخطوة ${i + 1}</span>
+                <div style="margin-top:6px;"><strong>الفكرة:</strong> ${mainIdea}</div>
+                <div style="margin-top:4px;color:#cbd5e1;"><strong>التوضيح:</strong> ${detail}</div>
+              </div>
+            `;
+          }).join("")}
+        `;
+      } catch (err) {
+        out.innerHTML = `<span class="warn">حدث خطأ أثناء توليد الشرح: ${err.message}</span>`;
+      }
+    }
+
+    function buildGeminiQuestions() {
+      const qBox = document.getElementById("questionsOutput");
+      try {
+        const sentences = getCleanSentences();
+        const targetCount = parseInt(document.getElementById("qCount").value, 10) || 15;
+
+        if (!sentences.length) {
+          qBox.innerHTML = '<span class="warn">اكتب نصاً أو ارفع ملف PDF أولاً عشان تتولد الأسئلة.</span>';
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        const headerDiv = document.createElement("div");
+        headerDiv.className = "status";
+        headerDiv.style.marginBottom = "12px";
+        headerDiv.textContent = `تم توليد ${targetCount} سؤال للمراجعة:`;
+        fragment.appendChild(headerDiv);
+
+        for (let idx = 0; idx < targetCount; idx++) {
+          const sent = sentences[idx % sentences.length];
+          const words = sent.split(/\s+/).filter(w => w.replace(/[^\u0600-\u06FFa-zA-Z0-9]/g, "").length >= 3);
+          const isTrueFalse = idx % 3 === 1;
+
+          const card = document.createElement("div");
+          card.className = "q-card";
+
+          if (isTrueFalse) {
+            const targetWord = words[0] || "";
+            const statement = (idx % 6 === 1 || !targetWord)
+              ? sent
+              : sent.replace(targetWord, "ليس");
+            const correctTF = (idx % 6 === 1 || !targetWord) ? "صح (حسب النص)" : "خطأ (مخالف لصياغة النص)";
+
+            card.innerHTML = `
+              <span class="badge">س${idx + 1}</span>
+              <span class="badge tf">صح أم خطأ</span>
+              <div style="margin-top:8px;">${statement}</div>
+              <button type="button" class="btn-blue btn-sm toggle-ans-btn no-print">إظهار الإجابة</button>
+              <div class="ans"><strong>الإجابة:</strong> ${correctTF}<br><strong>الأصل في النص:</strong> ${sent}</div>
+            `;
+          } else {
+            const wordIndex = words.length ? (idx % words.length) : -1;
+            const keyWord = wordIndex >= 0 ? words[wordIndex] : "المفهوم";
+            const masked = wordIndex >= 0 ? sent.replace(keyWord, "______") : sent;
+
+            card.innerHTML = `
