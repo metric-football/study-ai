@@ -1,28 +1,38 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Study AI — المساعد الدراسي</title>
+  <title>Study AI — التلخيص والأسئلة من PDF</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     body {
       font-family: system-ui, -apple-system, sans-serif;
       background: #0f172a;
       color: #f8fafc;
       margin: 0;
-      padding: 24px;
+      padding: 20px;
     }
     .container {
-      max-width: 820px;
+      max-width: 860px;
       margin: auto;
       background: #1e293b;
       padding: 24px;
       border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
     }
     h1 { margin-top: 0; color: #38bdf8; }
+    .upload-box {
+      border: 2px dashed #475569;
+      background: #0f172a;
+      padding: 18px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
     textarea {
       width: 100%;
-      min-height: 150px;
+      min-height: 140px;
       border-radius: 10px;
       border: 1px solid #334155;
       background: #0f172a;
@@ -31,8 +41,13 @@
       box-sizing: border-box;
       font-size: 15px;
     }
-    button {
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
       margin-top: 12px;
+    }
+    button {
       background: #0284c7;
       color: white;
       border: none;
@@ -40,38 +55,153 @@
       border-radius: 8px;
       cursor: pointer;
       font-weight: bold;
+      font-size: 14px;
     }
     button:hover { background: #0369a1; }
-    .box {
-      margin-top: 18px;
+    button.secondary { background: #16a34a; }
+    button.secondary:hover { background: #15803d; }
+    .section {
+      margin-top: 20px;
       background: #0f172a;
       padding: 16px;
-      border-radius: 10px;
+      border-radius: 12px;
       border: 1px solid #334155;
-      white-space: pre-line;
+    }
+    .section h2 {
+      margin-top: 0;
+      font-size: 18px;
+      color: #7dd3fc;
+    }
+    .q-card {
+      background: #1e293b;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      border: 1px solid #334155;
+    }
+    .ans {
+      color: #4ade80;
+      font-size: 13px;
+      margin-top: 6px;
+      display: none;
+    }
+    .status {
+      font-size: 13px;
+      color: #94a3b8;
+      margin-top: 8px;
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>Study AI — منصة المذاكرة والتلخيص</h1>
-    <p>اكتب أو الصق نص الدرس أو المحاضرة هنا لتجهيز ملخص سريع ونقاط أساسية:</p>
-    <textarea id="notes" placeholder="اكتب نص المحاضرة أو الدرس هنا..."></textarea>
-    <button onclick="summarizeNotes()">توليد ملخص سريع</button>
-    <div id="output" class="box">النتيجة هتظهر هنا...</div>
+    <h1>Study AI — ملخص وبنك أسئلة من PDF</h1>
+
+    <div class="upload-box">
+      <p><strong>ارفع ملف PDF للدرس أو المحاضرة:</strong></p>
+      <input type="file" id="pdfInput" accept="application/pdf" />
+      <div id="pdfStatus" class="status">لم يتم اختيار ملف PDF بعد.</div>
+    </div>
+
+    <p>أو اكتب / عدّل النص المستخرج هنا:</p>
+    <textarea id="notes" placeholder="سيظهر نص الـ PDF هنا تلقائياً، أو اكتب أي نص دراسي..."></textarea>
+
+    <div class="actions">
+      <button onclick="generateSummary()">توليد ملخص</button>
+      <button class="secondary" onclick="generateQuestions()">توليد أسئلة مراجعة</button>
+    </div>
+
+    <div class="section">
+      <h2>الملخص</h2>
+      <div id="summaryBox" style="white-space: pre-line;">هيظهر الملخص هنا...</div>
+    </div>
+
+    <div class="section">
+      <h2>الأسئلة</h2>
+      <div id="questionsBox">هتظهر الأسئلة هنا بعد الضغط على "توليد أسئلة مراجعة"...</div>
+    </div>
   </div>
 
   <script>
-    function summarizeNotes() {
-      const text = document.getElementById("notes").value.trim();
-      const out = document.getElementById("output");
-      if (!text) {
-        out.textContent = "من فضلك اكتب أو الصق نصاً أولاً.";
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+    document.getElementById("pdfInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      const status = document.getElementById("pdfStatus");
+      if (!file) return;
+
+      status.textContent = "جاري قراءة ملف PDF...";
+      try {
+        const buffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+        let fullText = "";
+
+        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+          const page = await pdf.getPage(pageNum);
+          const content = await page.getTextContent();
+          const pageText = content.items.map(item => item.str).join(" ");
+          fullText += `\n--- صفحة ${pageNum} ---\n${pageText}`;
+        }
+
+        document.getElementById("notes").value = fullText.trim();
+        status.textContent = `تم استخراج النص بنجاح (${pdf.numPages} صفحة).`;
+      } catch (err) {
+        status.textContent = "تعذر قراءة النص من الـ PDF (قد يكون مصوراً/سكانر وليس نصاً).";
+      }
+    });
+
+    function getSentences() {
+      const text = document.getElementById("notes").value
+        .replace(/---\s*صفحة\s*\d+\s*---/g, " ")
+        .trim();
+      if (!text) return [];
+      return text
+        .split(/[.!؟\n]+/)
+        .map(s => s.trim())
+        .filter(s => s.length > 20);
+    }
+
+    function generateSummary() {
+      const box = document.getElementById("summaryBox");
+      const sentences = getSentences();
+      if (!sentences.length) {
+        box.textContent = "ارفع ملف PDF أو اكتب نصاً واضحاً أولاً.";
         return;
       }
-      const sentences = text.split(/[.!؟\n]+/).map(s => s.trim()).filter(Boolean);
-      const topPoints = sentences.slice(0, 5).map((s, i) => `${i + 1}. ${s}`).join("\n");
-      out.textContent = `أهم النقاط المستخرجة (${sentences.length} جملة):\n\n${topPoints}`;
+      const picked = sentences.slice(0, 6);
+      box.textContent = picked.map((s, i) => `${i + 1}. ${s}`).join("\n");
+    }
+
+    function generateQuestions() {
+      const qBox = document.getElementById("questionsBox");
+      const sentences = getSentences();
+      if (!sentences.length) {
+        qBox.innerHTML = "ارفع ملف PDF أو اكتب نصاً واضحاً لتوليد أسئلة.";
+        return;
+      }
+
+      const selected = sentences.slice(0, 5);
+      qBox.innerHTML = "";
+
+      selected.forEach((sent, idx) => {
+        const words = sent.split(/\s+/).filter(w => w.length > 3);
+        const keyWord = words[Math.floor(words.length / 2)] || "المفهوم";
+        const masked = sent.replace(keyWord, "______");
+
+        const card = document.createElement("div");
+        card.className = "q-card";
+        card.innerHTML = `
+          <div><strong>س${idx + 1} (أكمل):</strong> ${masked}</div>
+          <button style="margin-top:8px;padding:6px 12px;font-size:12px;" onclick="toggleAns(this)">إظهار الإجابة</button>
+          <div class="ans">الإجابة: ${keyWord} — النص الكامل: ${sent}</div>
+        `;
+        qBox.appendChild(card);
+      });
+    }
+
+    function toggleAns(btn) {
+      const ans = btn.nextElementSibling;
+      ans.style.display = ans.style.display === "block" ? "none" : "block";
     }
   </script>
 </body>
