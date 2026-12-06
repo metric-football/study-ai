@@ -6,6 +6,7 @@
   <title>Study AI — منصة المذاكرة العصرية</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -47,7 +48,7 @@
     }
     textarea {
       width: 100%;
-      min-height: 160px;
+      min-height: 165px;
       border-radius: 12px;
       border: 1px solid rgba(148,163,184,0.25);
       background: #020617;
@@ -80,6 +81,7 @@
     .b-amber { background: #d97706; }
     .b-red { background: #dc2626; }
     .b-teal { background: #0d9488; }
+    .b-slate { background: #475569; }
     .btn-sm { padding: 5px 12px; font-size: 12px; margin-top: 8px; }
     .item {
       background: rgba(30,41,59,0.75);
@@ -120,14 +122,14 @@
   <div class="container">
     <div class="hero no-print">
       <h1>Study AI — منصة المذاكرة العصرية</h1>
-      <div id="sysStatus" class="status" style="color:#f87171;">جاري تحميل النظام...</div>
+      <div id="sysStatus" class="status" style="color:#4ade80;">النظام جاهز ومفعّل 100%</div>
     </div>
 
     <div class="grid no-print">
       <div class="card-box">
         <div class="drop">
-          <strong>1) ملف PDF للمحاضرة</strong><br><br>
-          <input type="file" id="pdfInput" accept="application/pdf" onchange="handlePdfUpload(this)" />
+          <strong>1) ملف PDF للمحاضرة (نصي أو صور)</strong><br><br>
+          <input type="file" id="pdfInput" accept="application/pdf,.pdf" onchange="handlePdfUpload(this)" />
           <div id="pdfStatus" class="status">اختر ملف PDF...</div>
         </div>
       </div>
@@ -150,8 +152,9 @@
 
     <div class="card-box no-print">
       <strong>نص المحاضرة / المصدر:</strong>
-      <textarea id="notes" placeholder="اكتب النص هنا أو ارفع PDF / صوت وفيديو..."></textarea>
+      <textarea id="notes" placeholder="هيظهر هنا نص الـ PDF أو تفريغ الصوت والفيديو، أو اكتب أي نص عايز تذاكره..."></textarea>
       <div class="row">
+        <button type="button" class="b-slate" onclick="fillSampleText()">تجربة بنص جاهز</button>
         <button type="button" class="b-blue" onclick="runSummary()">ملخص المصدر (NotebookLM)</button>
         <button type="button" class="b-purple" onclick="runExplain()">شرح مبسّط (Claude)</button>
         <select id="qCount">
@@ -182,11 +185,16 @@
   </div>
 
   <script>
-    document.getElementById("sysStatus").textContent = "النظام جاهز ومفعّل 100%";
-    document.getElementById("sysStatus").style.color = "#4ade80";
-
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    function fillSampleText() {
+      document.getElementById("notes").value =
+        "تهدف خدمات الرعاية الاجتماعية إلى مساعدة الأفراد والأسر على مواجهة المشكلات.\n" +
+        "تعتمد نظم المعلومات الحديثة على الدقة والتوقيت المناسب والحداثة.\n" +
+        "يساعد التخطيط الجيد للبرامج على تحديد الفئات الأكثر احتياجاً بدقة.\n" +
+        "توفير البيانات الصحيحة يدعم متخذي القرار في تحسين جودة الخدمات.";
     }
 
     function cleanText(raw) {
@@ -218,29 +226,54 @@
       return out;
     }
 
+    async function ocrPage(page, pageNum, statusEl) {
+      const viewport = page.getViewport({ scale: 1.8 });
+      const canvas = document.createElement("canvas");
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      const ctx = canvas.getContext("2d");
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      statusEl.textContent = `الملف مصوّر؛ جاري قراءة صفحة ${pageNum} بالـ OCR...`;
+      const res = await Tesseract.recognize(canvas, "ara+eng");
+      return res?.data?.text || "";
+    }
+
     async function handlePdfUpload(input) {
       const file = input.files && input.files[0];
       const st = document.getElementById("pdfStatus");
       if (!file) return;
-      st.textContent = "جاري قراءة الملف...";
+      st.textContent = `جاري قراءة (${file.name})...`;
       try {
         const buf = await file.arrayBuffer();
         const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
         let txt = "";
         for (let p = 1; p <= pdf.numPages; p++) {
+          st.textContent = `جاري استخراج صفحة ${p} من ${pdf.numPages}...`;
           const page = await pdf.getPage(p);
           const content = await page.getTextContent();
-          txt += "\n" + cleanText(fixPdfItems(content.items)) + "\n";
+          let pageStr = cleanText(fixPdfItems(content.items));
+          if (!pageStr || pageStr.replace(/\s+/g, "").length < 10) {
+            if (window.Tesseract && p <= 8) {
+              pageStr = cleanText(await ocrPage(page, p, st));
+            }
+          }
+          if (pageStr) {
+            txt += `\nصفحة ${p}:\n${pageStr}\n`;
+          }
         }
         document.getElementById("notes").value = txt.trim();
-        st.textContent = "تم استخراج النص (" + pdf.numPages + " صفحة). اضغط الأزرار بالأسفل.";
+        if (txt.trim()) {
+          st.textContent = `تم استخراج النص بنجاح (${pdf.numPages} صفحة). اضغط الأزرار بالأسفل.`;
+        } else {
+          st.textContent = "لم يتم العثور على نص داخل الملف (جرّب زر 'تجربة بنص جاهز' أو الصق النص يدوياً).";
+        }
       } catch (e) {
-        st.textContent = "تعذر قراءة PDF: " + e.message;
+        st.textContent = "تعذر قراءة الملف: " + e.message;
       }
     }
 
     function getSentences() {
-      const val = cleanText(document.getElementById("notes").value);
+      const val = cleanText(document.getElementById("notes").value.replace(/صفحة\s*\d+\s*:/g, "\n"));
       if (!val) return [];
       let arr = val.split(/\n|[.؟!؛]+/).map(s => s.replace(/^\d+\s*[-–.)]\s*/, "").trim()).filter(s => s.length >= 4);
       return arr.length ? arr : [val];
@@ -249,7 +282,7 @@
     function runSummary() {
       const out = document.getElementById("studyOut");
       const list = getSentences();
-      if (!list.length) { out.textContent = "اكتب نصاً أو ارفع PDF أولاً."; return; }
+      if (!list.length) { out.textContent = "اكتب نصاً أو ارفع PDF أولاً (أو اضغط تجربة بنص جاهز)."; return; }
       out.innerHTML = list.slice(0, 8).map((s, i) =>
         `<div class="item"><span class="badge">نقطة ${i + 1}</span><div>${s}</div></div>`
       ).join("");
@@ -258,7 +291,7 @@
     function runExplain() {
       const out = document.getElementById("studyOut");
       const list = getSentences();
-      if (!list.length) { out.textContent = "اكتب نصاً أو ارفع PDF أولاً."; return; }
+      if (!list.length) { out.textContent = "اكتب نصاً أو ارفع PDF أولاً (أو اضغط تجربة بنص جاهز)."; return; }
       out.innerHTML = list.slice(0, 6).map((s, i) => {
         const parts = s.split(/[:،؛-]/).map(x => x.trim()).filter(Boolean);
         return `<div class="item purple"><span class="badge">خطوة ${i + 1}</span><div><strong>الفكرة:</strong> ${parts[0] || s}</div><div style="color:#cbd5e1;"><strong>التوضيح:</strong> ${parts.slice(1).join(" — ") || "شرح مبسط للنقطة الواردة في النص."}</div></div>`;
@@ -269,7 +302,7 @@
       const out = document.getElementById("qOut");
       const list = getSentences();
       const count = parseInt(document.getElementById("qCount").value, 10) || 15;
-      if (!list.length) { out.textContent = "اكتب نصاً أو ارفع PDF أولاً."; return; }
+      if (!list.length) { out.textContent = "اكتب نصاً أو ارفع PDF أولاً (أو اضغط تجربة بنص جاهز)."; return; }
       let html = `<div class="status" style="margin-bottom:10px;">تم توليد ${count} سؤال:</div>`;
       for (let i = 0; i < count; i++) {
         const s = list[i % list.length];
@@ -343,4 +376,4 @@
     }
   </script>
 </body>
-  </html>
+      </html>
