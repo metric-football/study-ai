@@ -4,639 +4,343 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Study AI — منصة المذاكرة العصرية</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
-    :root {
-      --bg-main: #070b14;
-      --bg-card: rgba(17, 24, 39, 0.88);
-      --bg-soft: rgba(30, 41, 59, 0.72);
-      --border: rgba(148, 163, 184, 0.18);
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --accent-blue: #38bdf8;
-      --accent-indigo: #818cf8;
-      --accent-emerald: #34d399;
-    }
-
     * { box-sizing: border-box; }
-
     body {
-      font-family: "Cairo", system-ui, -apple-system, sans-serif;
-      background:
-        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.15), transparent 35%),
-        radial-gradient(circle at 88% 15%, rgba(129, 140, 248, 0.15), transparent 35%),
-        var(--bg-main);
-      color: var(--text-main);
+      font-family: "Cairo", system-ui, sans-serif;
+      background: radial-gradient(circle at top right, #172554, #070b14 55%);
+      color: #f1f5f9;
       margin: 0;
-      padding: 24px 16px 48px;
+      padding: 18px 14px 40px;
       line-height: 1.9;
-      min-height: 100vh;
     }
-
-    .container {
-      max-width: 980px;
-      margin: 0 auto;
+    .container { max-width: 960px; margin: auto; }
+    .hero, .card-box {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
     }
-
-    .hero {
-      background: linear-gradient(135deg, rgba(30, 41, 59, 0.88), rgba(15, 23, 42, 0.92));
-      border: 1px solid var(--border);
-      backdrop-filter: blur(14px);
-      border-radius: 20px;
-      padding: 26px;
-      margin-bottom: 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-    }
-
-    .hero-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
     h1 {
       margin: 0;
-      font-size: 28px;
-      font-weight: 800;
+      font-size: 26px;
       background: linear-gradient(90deg, #38bdf8, #a78bfa, #34d399);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-
-    .pills {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .pill {
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.12);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.28);
-    }
-
-    .pill.purple {
-      background: rgba(167, 139, 250, 0.12);
-      color: #ddd6fe;
-      border-color: rgba(167, 139, 250, 0.28);
-    }
-
-    .pill.green {
-      background: rgba(52, 211, 153, 0.12);
-      color: #a7f3d0;
-      border-color: rgba(52, 211, 153, 0.28);
-    }
-
-    .subtitle {
-      margin: 10px 0 0;
-      color: var(--text-muted);
-      font-size: 14px;
-    }
-
-    .grid-inputs {
+    .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 16px;
-      margin-bottom: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
     }
-
-    .glass-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(12px);
-      border-radius: 18px;
-      padding: 20px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
-    }
-
-    .dropzone {
-      border: 1.5px dashed rgba(148, 163, 184, 0.35);
-      background: rgba(2, 6, 23, 0.55);
+    .drop {
+      border: 1.5px dashed rgba(148,163,184,0.35);
       border-radius: 14px;
-      padding: 16px;
+      padding: 14px;
       text-align: center;
+      background: rgba(2,6,23,0.5);
     }
-
-    .dropzone h3 {
-      margin: 0 0 8px;
-      font-size: 16px;
-      color: var(--accent-blue);
-    }
-
-    input[type="file"] {
-      max-width: 100%;
-      color: var(--text-muted);
-      font-family: inherit;
-      font-size: 13px;
-    }
-
-    video, audio {
-      width: 100%;
-      margin-top: 12px;
-      border-radius: 12px;
-      background: #020617;
-    }
-
-    label.field-label {
-      display: block;
-      font-weight: 700;
-      margin-bottom: 8px;
-      color: #e2e8f0;
-      font-size: 15px;
-    }
-
     textarea {
       width: 100%;
-      min-height: 180px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: rgba(2, 6, 23, 0.72);
-      color: var(--text-main);
-      padding: 16px;
+      min-height: 160px;
+      border-radius: 12px;
+      border: 1px solid rgba(148,163,184,0.25);
+      background: #020617;
+      color: #f8fafc;
+      padding: 14px;
       font-family: inherit;
       font-size: 15px;
       line-height: 2;
-      word-spacing: 2px;
-      resize: vertical;
-      outline: none;
     }
-
-    textarea:focus {
-      border-color: var(--accent-blue);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
-    }
-
-    .toolbar {
+    .row {
       display: flex;
-      gap: 10px;
       flex-wrap: wrap;
-      align-items: center;
-      margin-top: 16px;
-    }
-
-    .count-box {
-      display: inline-flex;
-      align-items: center;
       gap: 8px;
-      background: rgba(2, 6, 23, 0.7);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 12px;
-    }
-
-    select {
-      background: #0f172a;
-      color: #f8fafc;
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    button {
-      font-family: inherit;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 12px;
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 14px;
-      color: #fff;
-      transition: transform 0.15s ease, filter 0.2s ease;
-    }
-
-    button:hover {
-      transform: translateY(-1px);
-      filter: brightness(1.08);
-    }
-
-    .btn-blue { background: linear-gradient(135deg, #0284c7, #2563eb); }
-    .btn-purple { background: linear-gradient(135deg, #7c3aed, #6d28d9); }
-    .btn-green { background: linear-gradient(135deg, #059669, #16a34a); }
-    .btn-amber { background: linear-gradient(135deg, #d97706, #ea580c); }
-    .btn-red { background: linear-gradient(135deg, #dc2626, #b91c1c); }
-    .btn-teal { background: linear-gradient(135deg, #0d9488, #0284c7); }
-
-    .btn-sm {
-      padding: 6px 14px;
-      font-size: 12px;
-      border-radius: 9px;
-      margin-top: 10px;
-    }
-
-    .section-card { margin-top: 20px; }
-
-    .section-header {
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-      margin-bottom: 14px;
+      margin-top: 12px;
     }
-
-    .section-header h2 {
-      margin: 0;
-      font-size: 19px;
-      font-weight: 800;
-      color: #e0f2fe;
+    select, button {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      border-radius: 10px;
+      padding: 9px 15px;
+      border: none;
     }
-
-    .item-card {
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      border-right: 4px solid var(--accent-blue);
-      border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 12px;
+    select { background: #0f172a; color: #fff; border: 1px solid #334155; }
+    button { color: #fff; cursor: pointer; }
+    .b-blue { background: #0284c7; }
+    .b-purple { background: #7c3aed; }
+    .b-green { background: #16a34a; }
+    .b-amber { background: #d97706; }
+    .b-red { background: #dc2626; }
+    .b-teal { background: #0d9488; }
+    .btn-sm { padding: 5px 12px; font-size: 12px; margin-top: 8px; }
+    .item {
+      background: rgba(30,41,59,0.75);
+      border: 1px solid rgba(148,163,184,0.18);
+      border-right: 4px solid #38bdf8;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
     }
-
-    .item-card.claude { border-right-color: var(--accent-indigo); }
-
-    .q-card {
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 12px;
-    }
-
+    .item.purple { border-right-color: #a78bfa; }
     .badge {
       display: inline-block;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 2px 10px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
+      background: rgba(56,189,248,0.16);
       color: #7dd3fc;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
       margin-left: 6px;
     }
-
-    .badge.tf {
-      background: rgba(251, 191, 36, 0.15);
-      color: #fde68a;
-    }
-
     .ans {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed rgba(148, 163, 184, 0.25);
-      color: var(--accent-emerald);
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #334155;
+      color: #4ade80;
       font-size: 14px;
-      display: none;
     }
-
-    .status {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-top: 10px;
-    }
-
-    .warn {
-      color: #fca5a5;
-      font-weight: 700;
-    }
-
-    /* تنسيق الطباعة وتحويل الصفحة إلى PDF نظيف ومنسّق */
+    .status { font-size: 13px; color: #94a3b8; margin-top: 8px; }
     @media print {
-      body {
-        background: #ffffff !important;
-        color: #0f172a !important;
-        padding: 0 !important;
-      }
-      .no-print {
-        display: none !important;
-      }
-      .container {
-        max-width: 100% !important;
-      }
-      .glass-card {
-        background: #ffffff !important;
-        border: 1px solid #cbd5e1 !important;
-        box-shadow: none !important;
-        backdrop-filter: none !important;
-        margin-top: 12px !important;
-        page-break-inside: avoid;
-      }
-      .section-header h2 {
-        color: #0f172a !important;
-        border-bottom: 2px solid #0284c7 !important;
-      }
-      .item-card, .q-card {
-        background: #f8fafc !important;
-        border: 1px solid #cbd5e1 !important;
-        color: #0f172a !important;
-        page-break-inside: avoid;
-      }
-      .badge {
-        background: #e0f2fe !important;
-        color: #0369a1 !important;
-        border: 1px solid #bae6fd !important;
-      }
-      .ans {
-        display: block !important;
-        color: #047857 !important;
-        border-top-color: #cbd5e1 !important;
-      }
-      .print-only-header {
-        display: block !important;
-        border-bottom: 2px solid #0284c7;
-        padding-bottom: 10px;
-        margin-bottom: 16px;
-      }
-    }
-
-    .print-only-header {
-      display: none;
+      body { background: #fff !important; color: #000 !important; }
+      .no-print { display: none !important; }
+      .card-box, .item { background: #fff !important; color: #000 !important; border: 1px solid #ccc !important; box-shadow: none !important; }
+      .ans { display: block !important; color: #065f46 !important; }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="print-only-header">
-      <h2 style="margin:0;color:#0284c7;">Study AI — ملخص ومراجعة دراسية منسّقة</h2>
-      <div id="printMeta" style="font-size:12px;color:#475569;margin-top:4px;"></div>
+    <div class="hero no-print">
+      <h1>Study AI — منصة المذاكرة العصرية</h1>
+      <div id="sysStatus" class="status" style="color:#f87171;">جاري تحميل النظام...</div>
     </div>
 
-    <header class="hero no-print">
-      <div class="hero-top">
-        <h1>Study AI</h1>
-        <div class="pills">
-          <span class="pill">NotebookLM — ملخص المصدر</span>
-          <span class="pill purple">Claude — شرح مبسّط</span>
-          <span class="pill green">Gemini — بنك الأسئلة</span>
+    <div class="grid no-print">
+      <div class="card-box">
+        <div class="drop">
+          <strong>1) ملف PDF للمحاضرة</strong><br><br>
+          <input type="file" id="pdfInput" accept="application/pdf" onchange="handlePdfUpload(this)" />
+          <div id="pdfStatus" class="status">اختر ملف PDF...</div>
         </div>
       </div>
-      <p class="subtitle">
-        منصة مذاكرة حديثة: ارفع ملف PDF بتنسيق عربي واضح، أو فرّغ محاضرة صوت وفيديو، وولّد ملخص وشرح وأسئلة وصدّرها PDF منسّق.
-      </p>
-    </header>
 
-    <div class="grid-inputs no-print">
-      <section class="glass-card">
-        <div class="dropzone">
-          <h3>ملف PDF للمحاضرة</h3>
-          <p class="subtitle" style="margin:0 0 10px;">يستخرج النص ويضبط مسافات الحروف والكلمات تلقائياً</p>
-          <input type="file" id="pdfInput" accept="application/pdf" />
-          <div id="pdfStatus" class="status">لم يتم اختيار ملف PDF بعد.</div>
-        </div>
-      </section>
-
-      <section class="glass-card">
-        <div class="dropzone">
-          <h3>تفريغ محاضرة صوت أو فيديو</h3>
-          <p class="subtitle" style="margin:0 0 10px;">ارفع ملف صوت/فيديو أو سجّل مباشرة من المايك</p>
-          <input type="file" id="mediaInput" accept="audio/*,video/*" />
-          <div class="toolbar" style="justify-content:center;">
-            <button type="button" id="btnMediaTranscribe" class="btn-amber btn-sm">تفريغ الملف</button>
-            <button type="button" id="micBtn" class="btn-green btn-sm">تسجيل بالمايك</button>
-            <button type="button" id="btnStopSpeech" class="btn-red btn-sm">إيقاف</button>
+      <div class="card-box">
+        <div class="drop">
+          <strong>2) تفريغ صوت أو فيديو</strong><br><br>
+          <input type="file" id="mediaInput" accept="audio/*,video/*" onchange="handleMediaUpload(this)" />
+          <div class="row" style="justify-content:center;">
+            <button type="button" class="b-amber btn-sm" onclick="startMedia()">تفريغ الملف</button>
+            <button type="button" id="micBtn" class="b-green btn-sm" onclick="toggleMic()">تسجيل بالمايك</button>
+            <button type="button" class="b-red btn-sm" onclick="stopMic()">إيقاف</button>
           </div>
-          <div id="mediaStatus" class="status">جاهز لاستقبال صوت أو فيديو أو تسجيل صوتي.</div>
-          <video id="videoPreview" controls style="display:none;"></video>
-          <audio id="audioPreview" controls style="display:none;"></audio>
+          <div id="mediaStatus" class="status">جاهز للتفريغ الصوتي.</div>
+          <video id="vPrev" controls style="display:none;width:100%;margin-top:8px;border-radius:8px;"></video>
+          <audio id="aPrev" controls style="display:none;width:100%;margin-top:8px;"></audio>
         </div>
-      </section>
+      </div>
     </div>
 
-    <section class="glass-card no-print">
-      <label for="notes" class="field-label">نص المحاضرة / المصدر الدراسي</label>
-      <textarea id="notes" placeholder="هيظهر هنا نص الـ PDF أو تفريغ الصوت والفيديو، أو اكتب أي نص عايز تذاكره..."></textarea>
-
-      <div class="toolbar">
-        <button type="button" id="btnSummary" class="btn-blue">ملخص المصدر (NotebookLM)</button>
-        <button type="button" id="btnExplain" class="btn-purple">شرح مبسّط (Claude)</button>
-
-        <div class="count-box">
-          <label for="qCount"><strong>عدد الأسئلة:</strong></label>
-          <select id="qCount">
-            <option value="5">5 أسئلة</option>
-            <option value="15" selected>15 سؤال</option>
-            <option value="30">30 سؤال</option>
-          </select>
-        </div>
-
-        <button type="button" id="btnQuestions" class="btn-green">توليد الأسئلة (Gemini)</button>
-        <button type="button" id="btnExportAllPdf" class="btn-teal">تصدير الكل PDF منسّق</button>
+    <div class="card-box no-print">
+      <strong>نص المحاضرة / المصدر:</strong>
+      <textarea id="notes" placeholder="اكتب النص هنا أو ارفع PDF / صوت وفيديو..."></textarea>
+      <div class="row">
+        <button type="button" class="b-blue" onclick="runSummary()">ملخص المصدر (NotebookLM)</button>
+        <button type="button" class="b-purple" onclick="runExplain()">شرح مبسّط (Claude)</button>
+        <select id="qCount">
+          <option value="5">5 أسئلة</option>
+          <option value="15" selected>15 سؤال</option>
+          <option value="30">30 سؤال</option>
+        </select>
+        <button type="button" class="b-green" onclick="runQuestions()">توليد الأسئلة (Gemini)</button>
+        <button type="button" class="b-teal" onclick="printPdf('all')">تصدير PDF منسّق</button>
       </div>
-      <div id="exportStatus" class="status"></div>
-    </section>
+    </div>
 
-    <section class="glass-card section-card" id="studySection">
-      <div class="section-header">
-        <h2>الملخص والشرح المنظّم</h2>
-        <button type="button" id="btnExportStudyPdf" class="btn-teal btn-sm no-print" style="margin:0;">حفظ الملخص PDF</button>
+    <div class="card-box" id="studySec">
+      <div class="row" style="justify-content:space-between;margin-top:0;">
+        <strong>الملخص والشرح المنظّم</strong>
+        <button type="button" class="b-teal btn-sm no-print" onclick="printPdf('study')">حفظ الملخص PDF</button>
       </div>
-      <div id="studyOutput" class="status" style="margin:0;">اختار "ملخص المصدر" أو "شرح مبسّط" لعرض النتيجة هنا.</div>
-    </section>
+      <div id="studyOut" class="status">اضغط "ملخص المصدر" أو "شرح مبسّط".</div>
+    </div>
 
-    <section class="glass-card section-card" id="questionsSection">
-      <div class="section-header">
-        <h2>بنك الأسئلة والمراجعة</h2>
-        <button type="button" id="btnExportQuestionsPdf" class="btn-teal btn-sm no-print" style="margin:0;">حفظ الأسئلة PDF</button>
+    <div class="card-box" id="qSec">
+      <div class="row" style="justify-content:space-between;margin-top:0;">
+        <strong>بنك الأسئلة والمراجعة</strong>
+        <button type="button" class="b-teal btn-sm no-print" onclick="printPdf('q')">حفظ الأسئلة PDF</button>
       </div>
-      <div id="questionsOutput" class="status" style="margin:0;">اختار عدد الأسئلة واضغط "توليد الأسئلة" لبدء المراجعة.</div>
-    </section>
+      <div id="qOut" class="status">اضغط "توليد الأسئلة".</div>
+    </div>
   </div>
 
   <script>
+    document.getElementById("sysStatus").textContent = "النظام جاهز ومفعّل 100%";
+    document.getElementById("sysStatus").style.color = "#4ade80";
+
     if (window.pdfjsLib) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc =
-        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    let recognition = null;
-    let isListening = false;
-    let lastFinalTranscript = "";
-
-    function reconstructPageText(items) {
-      let result = "";
-      let prevItem = null;
-
-      for (const item of items || []) {
-        if (!item || !item.str) continue;
-        const str = item.str;
-
-        if (!prevItem) {
-          result += str;
-          prevItem = item;
-          continue;
-        }
-
-        const prevY = prevItem.transform ? prevItem.transform[5] : 0;
-        const currY = item.transform ? item.transform[5] : 0;
-        const yDiff = Math.abs(currY - prevY);
-
-        if (yDiff > 6) {
-          result += "\n" + str;
-        } else {
-          const prevX = prevItem.transform ? prevItem.transform[4] : 0;
-          const currX = item.transform ? item.transform[4] : 0;
-          const fontSize = Math.max(prevItem.height || 10, item.height || 10, 8);
-          const xGap = Math.abs(currX - prevX);
-          const prevWidth = prevItem.width || (prevItem.str.length * fontSize * 0.45);
-
-          const hasExplicitSpace = prevItem.str.endsWith(" ") || str.startsWith(" ");
-          const isWordGap = xGap > Math.max(prevWidth * 0.85, fontSize * 0.45);
-
-          if (!hasExplicitSpace && isWordGap) {
-            result += " " + str;
-          } else {
-            result += str;
-          }
-        }
-
-        prevItem = item;
-      }
-
-      return result;
-    }
-
-    function cleanArabicText(raw) {
+    function cleanText(raw) {
       return String(raw || "")
         .replace(/[ \t]+/g, " ")
         .replace(/(\d+)\s*[-–.)]/g, "\n$1- ")
         .replace(/([:؛!؟])/g, "$1\n")
         .replace(/\n{2,}/g, "\n")
-        .replace(/[ \t]+\n/g, "\n")
-        .replace(/\n[ \t]+/g, "\n")
         .trim();
     }
 
-    function appendToNotes(textChunk) {
-      const notesEl = document.getElementById("notes");
-      const current = notesEl.value.trim();
-      notesEl.value = current ? `${current}\n${textChunk.trim()}` : textChunk.trim();
-    }
-
-    function getCleanSentences() {
-      const raw = document.getElementById("notes").value
-        .replace(/صفحة\s*\d+\s*:/g, "\n");
-      const normalized = cleanArabicText(raw);
-      if (!normalized) return [];
-
-      let parts = normalized
-        .split(/\n|[.؟!؛]+/)
-        .map(s => s.replace(/^\d+\s*[-–.)]\s*/, "").trim())
-        .filter(s => s.length >= 6);
-
-      if (!parts.length && normalized.length >= 2) {
-        parts = [normalized];
-      }
-      return parts;
-    }
-
-    function buildNotebookSummary() {
-      const out = document.getElementById("studyOutput");
-      try {
-        const sentences = getCleanSentences();
-        if (!sentences.length) {
-          out.innerHTML = '<span class="warn">اكتب نصاً أو ارفع ملف PDF أولاً عشان يطلع الملخص.</span>';
-          return;
+    function fixPdfItems(items) {
+      let out = "", prev = null;
+      for (const it of items || []) {
+        if (!it || !it.str) continue;
+        if (!prev) { out += it.str; prev = it; continue; }
+        const dy = Math.abs((it.transform?.[5] || 0) - (prev.transform?.[5] || 0));
+        if (dy > 6) {
+          out += "\n" + it.str;
+        } else {
+          const dx = Math.abs((it.transform?.[4] || 0) - (prev.transform?.[4] || 0));
+          const fs = Math.max(prev.height || 10, it.height || 10, 8);
+          const pw = prev.width || (prev.str.length * fs * 0.45);
+          const hasSp = prev.str.endsWith(" ") || it.str.startsWith(" ");
+          out += (!hasSp && dx > Math.max(pw * 0.85, fs * 0.45)) ? (" " + it.str) : it.str;
         }
+        prev = it;
+      }
+      return out;
+    }
 
-        const items = sentences.slice(0, 8);
-        out.innerHTML = `
-          <div class="status" style="margin-bottom:12px;">نقاط مستخلصة مباشرة من المصدر (${items.length} نقطة):</div>
-          ${items.map((s, i) => `
-            <div class="item-card">
-              <span class="badge">نقطة ${i + 1}</span>
-              <div style="margin-top:6px;">${s}</div>
-            </div>
-          `).join("")}
-        `;
-      } catch (err) {
-        out.innerHTML = `<span class="warn">حدث خطأ أثناء توليد الملخص: ${err.message}</span>`;
+    async function handlePdfUpload(input) {
+      const file = input.files && input.files[0];
+      const st = document.getElementById("pdfStatus");
+      if (!file) return;
+      st.textContent = "جاري قراءة الملف...";
+      try {
+        const buf = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+        let txt = "";
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          txt += "\n" + cleanText(fixPdfItems(content.items)) + "\n";
+        }
+        document.getElementById("notes").value = txt.trim();
+        st.textContent = "تم استخراج النص (" + pdf.numPages + " صفحة). اضغط الأزرار بالأسفل.";
+      } catch (e) {
+        st.textContent = "تعذر قراءة PDF: " + e.message;
       }
     }
 
-    function buildClaudeExplanation() {
-      const out = document.getElementById("studyOutput");
-      try {
-        const sentences = getCleanSentences();
-        if (!sentences.length) {
-          out.innerHTML = '<span class="warn">اكتب نصاً أو ارفع ملف PDF أولاً عشان يطلع الشرح المبسط.</span>';
-          return;
-        }
-
-        const steps = sentences.slice(0, 6);
-        out.innerHTML = `
-          <div class="status" style="margin-bottom:12px;">شرح مبسّط خطوة بخطوة (${steps.length} خطوات):</div>
-          ${steps.map((s, i) => {
-            const parts = s.split(/[:،؛-]/).map(p => p.trim()).filter(Boolean);
-            const mainIdea = parts[0] || s;
-            const detail = parts.slice(1).join(" — ") || "الفكرة الأساسية في هذا الجزء تركّز على المعنى المذكور في النص.";
-            return `
-              <div class="item-card claude">
-                <span class="badge" style="background:rgba(167,139,250,0.16);color:#ddd6fe;">الخطوة ${i + 1}</span>
-                <div style="margin-top:6px;"><strong>الفكرة:</strong> ${mainIdea}</div>
-                <div style="margin-top:4px;color:#cbd5e1;"><strong>التوضيح:</strong> ${detail}</div>
-              </div>
-            `;
-          }).join("")}
-        `;
-      } catch (err) {
-        out.innerHTML = `<span class="warn">حدث خطأ أثناء توليد الشرح: ${err.message}</span>`;
-      }
+    function getSentences() {
+      const val = cleanText(document.getElementById("notes").value);
+      if (!val) return [];
+      let arr = val.split(/\n|[.؟!؛]+/).map(s => s.replace(/^\d+\s*[-–.)]\s*/, "").trim()).filter(s => s.length >= 4);
+      return arr.length ? arr : [val];
     }
 
-    function buildGeminiQuestions() {
-      const qBox = document.getElementById("questionsOutput");
-      try {
-        const sentences = getCleanSentences();
-        const targetCount = parseInt(document.getElementById("qCount").value, 10) || 15;
+    function runSummary() {
+      const out = document.getElementById("studyOut");
+      const list = getSentences();
+      if (!list.length) { out.textContent = "اكتب نصاً أو ارفع PDF أولاً."; return; }
+      out.innerHTML = list.slice(0, 8).map((s, i) =>
+        `<div class="item"><span class="badge">نقطة ${i + 1}</span><div>${s}</div></div>`
+      ).join("");
+    }
 
-        if (!sentences.length) {
-          qBox.innerHTML = '<span class="warn">اكتب نصاً أو ارفع ملف PDF أولاً عشان تتولد الأسئلة.</span>';
-          return;
+    function runExplain() {
+      const out = document.getElementById("studyOut");
+      const list = getSentences();
+      if (!list.length) { out.textContent = "اكتب نصاً أو ارفع PDF أولاً."; return; }
+      out.innerHTML = list.slice(0, 6).map((s, i) => {
+        const parts = s.split(/[:،؛-]/).map(x => x.trim()).filter(Boolean);
+        return `<div class="item purple"><span class="badge">خطوة ${i + 1}</span><div><strong>الفكرة:</strong> ${parts[0] || s}</div><div style="color:#cbd5e1;"><strong>التوضيح:</strong> ${parts.slice(1).join(" — ") || "شرح مبسط للنقطة الواردة في النص."}</div></div>`;
+      }).join("");
+    }
+
+    function runQuestions() {
+      const out = document.getElementById("qOut");
+      const list = getSentences();
+      const count = parseInt(document.getElementById("qCount").value, 10) || 15;
+      if (!list.length) { out.textContent = "اكتب نصاً أو ارفع PDF أولاً."; return; }
+      let html = `<div class="status" style="margin-bottom:10px;">تم توليد ${count} سؤال:</div>`;
+      for (let i = 0; i < count; i++) {
+        const s = list[i % list.length];
+        const words = s.split(/\s+/).filter(w => w.length >= 3);
+        if (i % 3 === 1) {
+          const isTrue = i % 6 === 1;
+          const st = isTrue ? s : s.replace(words[0] || "", "ليس");
+          html += `<div class="item"><span class="badge">س${i + 1} (صح/خطأ)</span><div>${st}</div><button type="button" class="b-blue btn-sm no-print" onclick="toggleAns(this)">إظهار الإجابة</button><div class="ans">${isTrue ? "صح" : "خطأ"} — النص: ${s}</div></div>`;
+        } else {
+          const kw = words.length ? words[i % words.length] : "المفهوم";
+          html += `<div class="item"><span class="badge">س${i + 1} (أكمل)</span><div>${s.replace(kw, "______")}</div><button type="button" class="b-blue btn-sm no-print" onclick="toggleAns(this)">إظهار الإجابة</button><div class="ans">الإجابة: ${kw} — النص: ${s}</div></div>`;
         }
+      }
+      out.innerHTML = html;
+    }
 
-        const fragment = document.createDocumentFragment();
-        const headerDiv = document.createElement("div");
-        headerDiv.className = "status";
-        headerDiv.style.marginBottom = "12px";
-        headerDiv.textContent = `تم توليد ${targetCount} سؤال للمراجعة:`;
-        fragment.appendChild(headerDiv);
+    function toggleAns(btn) {
+      const el = btn.nextElementSibling;
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
 
-        for (let idx = 0; idx < targetCount; idx++) {
-          const sent = sentences[idx % sentences.length];
-          const words = sent.split(/\s+/).filter(w => w.replace(/[^\u0600-\u06FFa-zA-Z0-9]/g, "").length >= 3);
-          const isTrueFalse = idx % 3 === 1;
+    function printPdf(mode) {
+      const sSec = document.getElementById("studySec");
+      const qSec = document.getElementById("qSec");
+      if (mode === "study") qSec.classList.add("no-print");
+      if (mode === "q") sSec.classList.add("no-print");
+      window.print();
+      setTimeout(() => { sSec.classList.remove("no-print"); qSec.classList.remove("no-print"); }, 500);
+    }
 
-          const card = document.createElement("div");
-          card.className = "q-card";
-
-          if (isTrueFalse) {
-            const targetWord = words[0] || "";
-            const statement = (idx % 6 === 1 || !targetWord)
-              ? sent
-              : sent.replace(targetWord, "ليس");
-            const correctTF = (idx % 6 === 1 || !targetWord) ? "صح (حسب النص)" : "خطأ (مخالف لصياغة النص)";
-
-            card.innerHTML = `
-              <span class="badge">س${idx + 1}</span>
-              <span class="badge tf">صح أم خطأ</span>
-              <div style="margin-top:8px;">${statement}</div>
-              <button type="button" class="btn-blue btn-sm toggle-ans-btn no-print">إظهار الإجابة</button>
-              <div class="ans"><strong>الإجابة:</strong> ${correctTF}<br><strong>الأصل في النص:</strong> ${sent}</div>
-            `;
-          } else {
-            const wordIndex = words.length ? (idx % words.length) : -1;
-            const keyWord = wordIndex >= 0 ? words[wordIndex] : "المفهوم";
-            const masked = wordIndex >= 0 ? sent.replace(keyWord, "______") : sent;
-
-            card.innerHTML = `
+    let rec = null, listening = false;
+    function handleMediaUpload(input) {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      const v = document.getElementById("vPrev"), a = document.getElementById("aPrev");
+      v.style.display = "none"; a.style.display = "none";
+      const url = URL.createObjectURL(f);
+      if (f.type.startsWith("video/")) { v.src = url; v.style.display = "block"; }
+      else { a.src = url; a.style.display = "block"; }
+      document.getElementById("mediaStatus").textContent = "تم تحميل الملف. اضغط تفريغ الملف.";
+    }
+    function setupRec() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { document.getElementById("mediaStatus").textContent = "المتصفح لا يدعم التفريغ المباشر."; return null; }
+      const r = new SR();
+      r.lang = "ar-EG"; r.continuous = true;
+      r.onresult = (e) => {
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          if (e.results[i].isFinal) {
+            const box = document.getElementById("notes");
+            box.value = (box.value + "\n" + e.results[i][0].transcript).trim();
+          }
+        }
+      };
+      return r;
+    }
+    function startMedia() {
+      const v = document.getElementById("vPrev"), a = document.getElementById("aPrev");
+      const m = v.style.display === "block" ? v : (a.style.display === "block" ? a : null);
+      if (!m) return;
+      rec = setupRec(); if (!rec) return;
+      listening = true; m.play().catch(()=>{}); rec.start();
+    }
+    function toggleMic() {
+      if (!listening) { rec = setupRec(); if (!rec) return; listening = true; rec.start(); document.getElementById("micBtn").textContent = "جاري التسجيل..."; }
+      else stopMic();
+    }
+    function stopMic() {
+      listening = false; if (rec) try { rec.stop(); } catch(_){}
+      document.getElementById("micBtn").textContent = "تسجيل بالمايك";
+    }
+  </script>
+</body>
+  </html>
