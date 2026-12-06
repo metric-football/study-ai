@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Study AI — ملخص المحاضرات وبنك الأسئلة</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
       --bg: #0b1324;
@@ -14,6 +15,7 @@
       --muted: #94a3b8;
       --accent: #38bdf8;
       --accent-2: #22c55e;
+      --accent-3: #f59e0b;
     }
 
     * {
@@ -96,7 +98,7 @@
       border-color: var(--accent);
     }
 
-    .controls {
+    .controls, .action-group {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
@@ -104,7 +106,7 @@
       align-items: center;
     }
 
-    button, select {
+    button, select, .file-label {
       border: none;
       border-radius: 10px;
       padding: 10px 15px;
@@ -113,13 +115,16 @@
       cursor: pointer;
       transition: transform 0.12s ease, opacity 0.15s ease;
       font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    button:active {
+    button:active, .file-label:active {
       transform: scale(0.98);
     }
 
-    .btn-sample {
+    .btn-sample, .file-label {
       background: #1e335c;
       color: #e0f2fe;
       border: 1px solid #33558b;
@@ -140,6 +145,22 @@
     .btn-generate {
       background: var(--accent-2);
       color: #052010;
+    }
+
+    .btn-pdf {
+      background: var(--accent-3);
+      color: #1f1300;
+    }
+
+    .btn-save {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .btn-clear {
+      background: #3b1d2a;
+      color: #fecdd3;
+      border: 1px solid #7f1d1d;
     }
 
     .btn-copy {
@@ -194,22 +215,55 @@
       color: #86efac;
       font-size: 0.92rem;
     }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        color: #000000;
+        padding: 0;
+      }
+      .card {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        box-shadow: none;
+        break-inside: avoid;
+      }
+      .controls, .action-group, .btn-sample, .file-label, .btn-copy, .status {
+        display: none !important;
+      }
+      textarea, .output-box, .q-item {
+        background: #ffffff;
+        color: #000000;
+        border-color: #cbd5e1;
+      }
+      .q-item strong, .q-ans, header h1 {
+        color: #000000;
+      }
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <h1>Study AI</h1>
-      <p>تنظيف نصوص المحاضرات، إنشاء ملخص عربي واضح، وتوليد أسئلة مراجعة</p>
+      <p>تنظيف نصوص المحاضرات، قراءة PDF، حفظ الملاحظات، إنشاء ملخص، وتوليد أسئلة</p>
     </header>
 
     <section class="card">
       <div class="label-row">
         <label for="sourceText">نص المحاضرة / المصدر</label>
-        <button type="button" class="btn-sample" id="loadSampleBtn">نص تجريبي</button>
+        <div class="action-group" style="margin-top: 0;">
+          <label for="pdfInput" class="file-label">رفع PDF</label>
+          <input type="file" id="pdfInput" accept="application/pdf" />
+          <button type="button" class="btn-sample" id="loadSampleBtn">نص تجريبي</button>
+        </div>
       </div>
 
-      <textarea id="sourceText" placeholder="الصق نص المحاضرة هنا..."></textarea>
+      <textarea id="sourceText" placeholder="الصق نص المحاضرة هنا أو ارفع ملف PDF..."></textarea>
 
       <div class="controls">
         <button type="button" class="btn-mode active" data-mode="summary">ملخص مركز</button>
@@ -222,7 +276,11 @@
         </select>
 
         <button type="button" class="btn-generate" id="generateQuestionsBtn">توليد الأسئلة</button>
+        <button type="button" class="btn-save" id="saveNotesBtn">حفظ الملاحظات</button>
+        <button type="button" class="btn-pdf" id="exportPdfBtn">طباعة / PDF</button>
+        <button type="button" class="btn-clear" id="clearNotesBtn">مسح المحفوظ</button>
       </div>
+      <div class="status" id="statusMsg"></div>
     </section>
 
     <section class="card">
@@ -231,7 +289,6 @@
         <button type="button" class="btn-copy" id="copySummaryBtn">نسخ الملخص</button>
       </div>
       <div class="output-box" id="summaryOutput">اكتب أو الصق نص المحاضرة ليظهر الملخص هنا بشكل واضح ومنسق.</div>
-      <div class="status" id="statusMsg"></div>
     </section>
 
     <section class="card">
@@ -246,6 +303,7 @@
   </div>
 
   <script>
+    const STORAGE_KEY = "study_ai_saved_notes_v1";
     const SAMPLE_TEXT = `تأثير التكنولوجيا الحديثة على المجتمع ونوعية الحياة:
 أدى تطور النظم التكنولوجية الحديثة للمعلومات إلى تحولات واضحة في حياة الأفراد والمؤسسات.
 من أبرز خصائص نظم المعلومات الحديثة: الدقة، وسرعة التوقيت، والحداثة، والواقعية، وسهولة الوصول للبيانات.
@@ -258,22 +316,22 @@
     const questionsEl = document.getElementById("questionsOutput");
     const statusEl = document.getElementById("statusMsg");
     const qCountEl = document.getElementById("qCount");
+    const pdfInputEl = document.getElementById("pdfInput");
+
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
 
     function cleanArabicText(raw) {
       if (!raw) return "";
       let text = raw.normalize("NFKC");
 
-      // إزالة الرموز غير المطبوعة وبقايا الترميز التالف
       text = text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\uFFFD]/g, " ");
       text = text.replace(/[|<>~^*+=\\]/g, " ");
-
-      // إصلاح اللام التعريف المنفصلة مثل (ال حديثة -> الحديثة)
       text = text.replace(/\bال\s+([\u0621-\u064A]{2,})/g, "ال$1");
-
-      // دمج الحرف المفصول في نهاية الكلمة العربية إذا كان حرفاً واحداً بعد مسافة
       text = text.replace(/([\u0621-\u064A]{2,})\s+([\u0621-\u064A])\b/g, "$1$2");
 
-      // توحيد المسافات والأسطر
       text = text.replace(/[ \t]+/g, " ");
       text = text.replace(/\n{3,}/g, "\n\n");
 
@@ -291,7 +349,6 @@
       const cleaned = cleanArabicText(sourceEl.value);
       if (!cleaned) {
         summaryEl.textContent = "اكتب أو الصق نص المحاضرة ليظهر الملخص هنا بشكل واضح ومنسق.";
-        statusEl.textContent = "";
         return;
       }
 
@@ -302,14 +359,12 @@
         summaryEl.textContent = picked.length
           ? picked.map((line, i) => `${i + 1}. ${line}`).join("\n")
           : cleaned;
-        statusEl.textContent = "تم إنشاء الملخص بنص عربي نظيف.";
       } else {
         const intro = "شرح مبسط لأهم الأفكار الواردة في النص:";
         const body = picked.length
           ? picked.map(line => `• ${line}`).join("\n")
           : cleaned;
         summaryEl.textContent = `${intro}\n\n${body}`;
-        statusEl.textContent = "تم إنشاء الشرح المبسط بنص عربي نظيف.";
       }
     }
 
@@ -341,6 +396,75 @@
       statusEl.textContent = `تم توليد ${count} أسئلة بنجاح.`;
     }
 
+    function saveNotes() {
+      const payload = {
+        source: sourceEl.value,
+        mode: currentMode,
+        qCount: qCountEl.value,
+        summary: summaryEl.textContent,
+        questionsHtml: questionsEl.innerHTML
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      statusEl.textContent = "تم حفظ الملاحظات والملخص والأسئلة على المتصفح.";
+    }
+
+    function loadSavedNotes() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (!data || typeof data.source !== "string") return false;
+
+        sourceEl.value = data.source;
+        currentMode = data.mode === "simple" ? "simple" : "summary";
+        qCountEl.value = data.qCount || "15";
+
+        document.querySelectorAll(".btn-mode").forEach(b => {
+          b.classList.toggle("active", b.dataset.mode === currentMode);
+        });
+
+        renderSummary();
+        if (data.questionsHtml) {
+          questionsEl.innerHTML = data.questionsHtml;
+        } else {
+          renderQuestions();
+        }
+        statusEl.textContent = "تم استرجاع ملاحظاتك المحفوظة.";
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function clearSavedNotes() {
+      localStorage.removeItem(STORAGE_KEY);
+      statusEl.textContent = "تم مسح الملاحظات المحفوظة من المتصفح.";
+    }
+
+    async function extractPdfText(file) {
+      if (!window.pdfjsLib) {
+        statusEl.textContent = "تعذر تحميل مكتبة قراءة PDF؛ تأكد من الاتصال بالإنترنت.";
+        return;
+      }
+      statusEl.textContent = "جاري استخراج النص من ملف PDF...";
+      const buffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+      let fullText = "";
+
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        const pageText = content.items.map(item => item.str).join(" ");
+        fullText += pageText + "\n\n";
+      }
+
+      sourceEl.value = cleanArabicText(fullText);
+      renderSummary();
+      renderQuestions();
+      saveNotes();
+      statusEl.textContent = `تم استخراج النص من ${pdf.numPages} صفحة بنجاح.`;
+    }
+
     async function copyText(text, label) {
       if (!text || !text.trim()) return;
       try {
@@ -355,6 +479,18 @@
       sourceEl.value = SAMPLE_TEXT;
       renderSummary();
       renderQuestions();
+      saveNotes();
+    });
+
+    pdfInputEl.addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        await extractPdfText(file);
+      } catch {
+        statusEl.textContent = "حدث خطأ أثناء قراءة ملف PDF.";
+      }
+      e.target.value = "";
     });
 
     document.querySelectorAll(".btn-mode").forEach(btn => {
@@ -363,11 +499,26 @@
         btn.classList.add("active");
         currentMode = btn.dataset.mode;
         renderSummary();
+        saveNotes();
       });
     });
 
-    sourceEl.addEventListener("input", renderSummary);
-    document.getElementById("generateQuestionsBtn").addEventListener("click", renderQuestions);
+    sourceEl.addEventListener("input", () => {
+      renderSummary();
+    });
+
+    document.getElementById("generateQuestionsBtn").addEventListener("click", () => {
+      renderQuestions();
+      saveNotes();
+    });
+
+    document.getElementById("saveNotesBtn").addEventListener("click", saveNotes);
+    document.getElementById("clearNotesBtn").addEventListener("click", clearSavedNotes);
+
+    document.getElementById("exportPdfBtn").addEventListener("click", () => {
+      saveNotes();
+      window.print();
+    });
 
     document.getElementById("copySummaryBtn").addEventListener("click", () => {
       copyText(summaryEl.textContent, "الملخص");
@@ -377,10 +528,11 @@
       copyText(questionsEl.innerText, "الأسئلة");
     });
 
-    // تحميل النص التجريبي مبدئياً لتجربة سريعة
-    sourceEl.value = SAMPLE_TEXT;
-    renderSummary();
-    renderQuestions();
+    if (!loadSavedNotes()) {
+      sourceEl.value = SAMPLE_TEXT;
+      renderSummary();
+      renderQuestions();
+    }
   </script>
 </body>
 </html>
